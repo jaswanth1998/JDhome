@@ -6,6 +6,7 @@ category: garage-doors
 image: garageInterior
 service: garage-door-repair-installation
 published: 2026-09-23
+updated: 2026-10-13
 keywords: broken garage door spring, garage door spring repair Oshawa, torsion spring replacement, garage door won't open, Durham Region garage door repair
 ---
 

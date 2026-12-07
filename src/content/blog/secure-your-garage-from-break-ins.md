@@ -6,6 +6,7 @@ category: garage-doors
 image: suburbanStreet
 service: garage-door-repair-installation
 published: 2026-09-23
+updated: 2026-10-08
 keywords: secure garage door, garage break in prevention, garage door security tips, garage camera, garage door opener security Durham Region
 ---
 

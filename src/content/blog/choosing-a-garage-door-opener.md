@@ -6,6 +6,7 @@ category: garage-doors
 image: familyHome
 service: garage-door-repair-installation
 published: 2026-09-23
+updated: 2026-10-08
 keywords: garage door opener, best garage door opener, belt drive vs chain drive, wall mount garage door opener, smart garage door opener Oshawa
 ---
 

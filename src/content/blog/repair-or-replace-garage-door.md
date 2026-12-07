@@ -6,6 +6,7 @@ category: garage-doors
 image: garageService
 service: garage-door-repair-installation
 published: 2026-09-23
+updated: 2026-10-13
 keywords: repair or replace garage door, new garage door Oshawa, garage door replacement Durham Region, garage door panel repair, garage door installation
 ---
 

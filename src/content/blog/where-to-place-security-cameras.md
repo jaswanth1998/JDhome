@@ -6,6 +6,7 @@ category: security-cameras
 image: nightStreet
 service: security-camera-installation
 published: 2026-09-23
+updated: 2026-09-28
 keywords: where to place security cameras, security camera placement, best places for home cameras, camera mounting height, home CCTV installation Durham Region
 ---
 

@@ -6,6 +6,7 @@ category: locks-and-lockouts
 image: carLockout
 service: car-lockout
 published: 2026-09-23
+updated: 2026-10-13
 keywords: locked keys in car, car lockout Oshawa, locked out of car Durham Region, car unlock service, 24/7 car lockout
 ---
 

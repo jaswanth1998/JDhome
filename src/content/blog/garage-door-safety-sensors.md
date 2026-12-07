@@ -6,6 +6,7 @@ category: garage-doors
 image: heroGarage
 service: garage-door-repair-installation
 published: 2026-09-23
+updated: 2026-10-08
 keywords: garage door sensors, garage door reverses, garage door photo eye alignment, garage door safety test, garage door won't close
 ---
 

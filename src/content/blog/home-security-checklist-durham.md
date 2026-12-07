@@ -6,6 +6,7 @@ category: locks-and-lockouts
 image: frontDoor
 service: locksmith
 published: 2026-09-23
+updated: 2026-10-08
 keywords: home security checklist, home security tips Ontario, secure garage from break in, home security Oshawa, protect home from burglary
 ---
 

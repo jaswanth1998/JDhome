@@ -6,6 +6,7 @@ category: garage-doors
 image: modernHome
 service: garage-door-repair-installation
 published: 2026-09-23
+updated: 2026-10-08
 keywords: new garage door, garage door installation Oshawa, insulated garage door, garage door styles, garage door replacement Durham Region
 ---
 

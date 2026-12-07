@@ -6,6 +6,7 @@ category: garage-doors
 image: garageHome
 service: garage-door-repair-installation
 published: 2026-09-23
+updated: 2026-10-13
 keywords: garage door off track, crooked garage door, garage door came off rollers, garage door track repair, garage door repair Oshawa
 ---
 

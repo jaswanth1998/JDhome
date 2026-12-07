@@ -14,11 +14,15 @@ const VIDEO_SRC = "https://videos.pexels.com/video-files/17171031/17171031-sd_96
 /** Matches the hero's `lg` breakpoint, where the desktop photo takes over. */
 const MOBILE_QUERY = "(max-width: 1023.98px)";
 
+/** Wait this long after the page's load event before fetching the clip. */
+const VIDEO_DELAY_MS = 2500;
+
 /**
  * Looping video banner for the phone/tablet hero (hidden on desktop, which keeps its
- * photo). The garage photo shows first; the video is only attached after hydration,
- * on small screens, and never with reduced motion or data saver on, then fades in
- * once it is actually playing. Desktop visitors never download it.
+ * photo). The garage photo shows first and is the image the page is measured on; the
+ * video is only attached once the page has finished loading (plus a short pause), on
+ * small screens, and never with reduced motion or data saver on, then fades in once it
+ * is actually playing. Desktop visitors never download it.
  */
 export function HeroVideo({ className, children }: { className?: string; children?: ReactNode }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -44,10 +48,23 @@ export function HeroVideo({ className, children }: { className?: string; childre
     const onVisible = () => {
       if (document.visibilityState === "visible") play();
     };
-    video.src = VIDEO_SRC;
-    play();
-    document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
+    // The ~1 MB clip must not compete with the page's own files: start it only after
+    // the load event and a short pause.
+    let timer: number | undefined;
+    const start = () => {
+      timer = window.setTimeout(() => {
+        video.src = VIDEO_SRC;
+        play();
+        document.addEventListener("visibilitychange", onVisible);
+      }, VIDEO_DELAY_MS);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      window.removeEventListener("load", start);
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, []);
 
   return (
@@ -59,8 +76,12 @@ export function HeroVideo({ className, children }: { className?: string; childre
     >
       <Photo
         image="heroGarage"
+        preloadMedia={MOBILE_QUERY}
         aspect={16 / 9}
-        sizes="(min-width: 640px) 576px, 100vw"
+        // 70vw, not the full banner width: high-density phones then pick the 768 or 1080 px
+        // file instead of the 1440 px one (about a third of the bytes) with no visible loss
+        // under the gradient, so the banner photo arrives much sooner on slow connections.
+        sizes="(min-width: 640px) 576px, 70vw"
         decorative
         className="absolute inset-0 rounded-none"
         imgClassName="object-[70%_50%]"

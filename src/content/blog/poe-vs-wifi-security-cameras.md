@@ -6,6 +6,7 @@ category: security-cameras
 image: networkCables
 service: security-camera-installation
 published: 2026-09-23
+updated: 2026-09-28
 keywords: PoE vs WiFi security cameras, power over ethernet camera, wired security cameras, wireless security cameras winter, PoE camera installation Oshawa
 ---
 

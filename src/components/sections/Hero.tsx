@@ -89,7 +89,7 @@ export function Hero() {
         <div className="relative lg:pb-10">
           <Photo
             image="heroGarage"
-            priority
+            preloadMedia="(min-width: 1024px)"
             aspect={5 / 4}
             sizes="(min-width: 1024px) 560px, 100vw"
             className="aspect-[5/4] shadow-[var(--shadow-xl)] max-lg:hidden"

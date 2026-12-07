@@ -6,6 +6,7 @@ category: security-cameras
 image: storefront
 service: security-camera-installation
 published: 2026-09-23
+updated: 2026-09-28
 keywords: business security cameras Ontario, CCTV for small business, retail security camera installation, office camera system Oshawa, restaurant CCTV Durham Region
 ---
 

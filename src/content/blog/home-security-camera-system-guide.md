@@ -6,6 +6,7 @@ category: security-cameras
 image: cctvWall
 service: security-camera-installation
 published: 2026-09-23
+updated: 2026-09-28
 keywords: home security camera system, CCTV installation Oshawa, security camera installation Durham Region, how many security cameras do I need, best home camera system
 ---
 

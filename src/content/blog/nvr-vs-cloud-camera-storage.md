@@ -6,6 +6,7 @@ category: security-cameras
 image: poeSwitch
 service: security-camera-installation
 published: 2026-09-23
+updated: 2026-09-28
 keywords: NVR vs cloud storage, network video recorder, local security camera recording, security camera storage, CCTV recorder installation
 ---
 

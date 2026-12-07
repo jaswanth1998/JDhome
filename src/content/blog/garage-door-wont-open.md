@@ -6,6 +6,7 @@ category: garage-doors
 image: garageDark
 service: garage-door-repair-installation
 published: 2026-09-23
+updated: 2026-10-13
 keywords: garage door won't open, garage door not closing, garage door opener not working, garage door troubleshooting, garage door repair Durham Region
 ---
 
