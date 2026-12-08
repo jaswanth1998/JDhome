@@ -4,4 +4,5 @@ export * from "./clients";
 export * from "./serviceItems";
 export * from "./invoices";
 export * from "./estimates";
+export * from "./leads";
 export { getSharedDocument } from "./shared";

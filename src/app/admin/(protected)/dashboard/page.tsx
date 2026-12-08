@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Home, Users, Wrench, FileText, DollarSign } from "lucide-react";
+import Link from "next/link";
+import { Home, Users, Wrench, FileText, DollarSign, Inbox } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { listInvoices } from "@/lib/db";
+import { leadStage, listInvoices, listLeads } from "@/lib/db";
 import { theme } from "@/config/theme";
 
 type InvoiceStats = {
@@ -38,6 +39,22 @@ export default function DashboardPage() {
   const { profile } = useAuth();
   const router = useRouter();
   const [invoiceStats, setInvoiceStats] = useState<InvoiceStats>({ total: 0, drafts: 0, unpaidTotal: 0 });
+  const [newLeads, setNewLeads] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const leads = await listLeads();
+        if (!cancelled) setNewLeads(leads.filter((l) => leadStage(l) === "new").length);
+      } catch {
+        // Unreadable (offline / rules): show a dash.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -73,7 +90,26 @@ export default function DashboardPage() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+        {/* New leads */}
+        <Link
+          href="/admin/leads"
+          className="bg-white rounded-xl border border-[var(--border-light)] p-5 cursor-pointer hover:shadow-md transition-shadow"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-sm font-medium text-[var(--text-muted)]">
+              New leads
+            </span>
+            <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-[var(--gold-100)]">
+              <Inbox className="w-5 h-5" style={{ color: "var(--accent-orange)" }} />
+            </div>
+          </div>
+          <p className="text-2xl font-bold text-[var(--text-primary)]">
+            {newLeads ?? "—"}
+          </p>
+          <p className="text-xs text-[var(--text-muted)] mt-1">Open the Leads page</p>
+        </Link>
+
         {staticCards.map((card) => (
           <div
             key={card.label}

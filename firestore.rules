@@ -1,9 +1,11 @@
 rules_version = '2';
 
 // Two very different users share this database:
-//   1. The public website, which may only CREATE well-formed `inquiries`.
+//   1. The public website, which may only CREATE well-formed `inquiries`
+//      (with status "new").
 //      The n8n lead-alert automation signs in as the Firebase Auth email/password
-//      user in isLeadBot() to read inquiries and mark them notified.
+//      user in isLeadBot() to read inquiries and mark them notified. `status`,
+//      `notifiedAt` and `telegramMessageId` belong to that bot alone.
 //   2. The admin panel (/admin), whose signed-in users must have an
 //      `admins/{uid}` document. Admins own every business collection:
 //      clients, invoices, invoiceFiles, estimates, serviceItems, settings,
@@ -12,6 +14,12 @@ rules_version = '2';
 //      scripts/migrate/import-firestore.mjs — never from the browser.
 //   3. Anyone holding a share link may GET one `shared/{token}` document
 //      (the token is an unguessable uuid); listing is never allowed.
+//   Admins also work leads in `inquiries` (the /admin/leads page): they read
+//   them, track progress in admin-owned fields (stage, notes, followUpOn,
+//   clientId, updatedAt) and add leads by hand with status "manual" (the bot only
+//   alerts on "new", so hand-entered leads never trigger a Telegram message).
+//   Admins never change status/notifiedAt/telegramMessageId/createdAt, and may
+//   delete only leads they added by hand; website leads are closed as "Lost".
 // Keep the inquiry field list in sync with src/lib/inquiries/schema.ts + submit.ts.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -65,8 +73,60 @@ service cloud.firestore {
         && (!('landingPage' in a) || isShortString(a.landingPage, 1, 200));
     }
 
+    // Admin-owned lead fields (all optional; older documents have none of them).
+    function validLeadAdminFields(d) {
+      return (!('stage' in d) || d.stage in ['new', 'contacted', 'quoted', 'booked', 'done', 'lost'])
+        && (!('notes' in d) || (d.notes is list && d.notes.size() <= 50))
+        && (!('followUpOn' in d) || d.followUpOn == null || (d.followUpOn is string && d.followUpOn.size() == 10))
+        && (!('clientId' in d) || d.clientId == null || isShortString(d.clientId, 1, 100))
+        && (!('updatedAt' in d) || isShortString(d.updatedAt, 1, 40));
+    }
+
+    // A lead the owner typed in (phone call, text, walk-in...).
+    function validManualLead(d) {
+      return d.keys().hasOnly([
+            'service', 'serviceLabel', 'details', 'city', 'timing', 'message',
+            'name', 'phone', 'email', 'preferredContact', 'page', 'status', 'createdAt',
+            'stage', 'notes', 'followUpOn', 'clientId', 'updatedAt', 'source', 'createdBy'
+          ])
+        && d.keys().hasAll(['service', 'serviceLabel', 'name', 'phone', 'status', 'createdAt', 'source'])
+        && d.status == 'manual'
+        && d['service'] in [
+            'garage-repair', 'garage-install', 'security-cameras', 'locksmith', 'car-lockout', 'other'
+          ]
+        && d.source in [
+            'phone-call', 'text-message', 'whatsapp', 'google-profile', 'social', 'referral', 'walk-in', 'other'
+          ]
+        && isShortString(d.serviceLabel, 1, 80)
+        && isShortString(d.name, 1, 80)
+        && isShortString(d.phone, 1, 30)
+        && isShortString(d.get('email', ''), 0, 120)
+        && isShortString(d.get('city', ''), 0, 60)
+        && isShortString(d.get('message', ''), 0, 1500)
+        && d.createdAt is timestamp
+        && validLeadAdminFields(d);
+    }
+
     match /inquiries/{inquiryId} {
-      allow create: if request.resource.data.keys().hasOnly([
+      // Contact fields are checked only when they change, so an older document
+      // with an unusual value can still have its stage, notes or follow-up set.
+      function validLeadAdminUpdate() {
+        let d = request.resource.data;
+        let changed = d.diff(resource.data).affectedKeys();
+        return !changed.hasAny(['status', 'notifiedAt', 'telegramMessageId', 'createdAt'])
+          && (!changed.hasAny(['name']) || isShortString(d.name, 1, 80))
+          && (!changed.hasAny(['phone']) || isShortString(d.phone, 1, 30))
+          && (!changed.hasAny(['email']) || isShortString(d.email, 0, 120))
+          && (!changed.hasAny(['city']) || isShortString(d.city, 0, 60))
+          && (!changed.hasAny(['message']) || isShortString(d.message, 0, 1500))
+          && (!changed.hasAny(['service']) || d['service'] in [
+                'garage-repair', 'garage-install', 'security-cameras', 'locksmith', 'car-lockout', 'other'
+              ])
+          && validLeadAdminFields(d);
+      }
+
+      // Public website form (unchanged) OR an admin adding a lead by hand.
+      allow create: if (request.resource.data.keys().hasOnly([
             'service', 'serviceLabel', 'details', 'city', 'timing', 'message',
             'name', 'phone', 'email', 'preferredContact', 'page', 'status', 'createdAt',
             'attribution'
@@ -90,13 +150,18 @@ service cloud.firestore {
         && isShortString(request.resource.data.get('page', ''), 0, 200)
         && validAttribution(request.resource.data.get('attribution', {}))
         && request.resource.data.status == 'new'
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time)
+        || (isAdmin() && validManualLead(request.resource.data));
 
       allow read: if isLeadBot() || isAdmin();
-      allow update: if isLeadBot()
-        && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['status', 'notifiedAt', 'telegramMessageId']);
-      allow delete: if false;
+      // The lead bot changes only its alert fields; admins change anything else
+      // (stage, notes, follow-up, contact details...) but never those or createdAt.
+      allow update: if (isLeadBot()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'notifiedAt', 'telegramMessageId']))
+        || (isAdmin() && validLeadAdminUpdate());
+      // Only leads added by hand; website leads are closed as "Lost", never deleted.
+      allow delete: if isAdmin() && resource.data.status == 'manual';
     }
 
     // ----- Admin panel -----------------------------------------------------

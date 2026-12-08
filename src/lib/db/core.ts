@@ -37,6 +37,8 @@ export const COLLECTIONS = {
   settings: "settings",
   counters: "counters",
   shared: "shared",
+  /** Website quote requests + leads added by hand (camelCase fields, see ./leads.ts). */
+  inquiries: "inquiries",
 } as const;
 
 export const SETTINGS_DOC_ID = "document";

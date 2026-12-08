@@ -45,7 +45,7 @@ Design tokens (navy + gold, from the logo) are CSS custom properties in `src/app
 - `src/components/ui/` - Reusable primitives (Button, Photo, ServiceCard, ServiceIcon, TestimonialCard, SectionHeading, Breadcrumbs, Reveal)
 - `src/components/inquiry/` - Quote request flow: `InquiryProvider` (context + dialog, mounted in the public layout), `InquiryButton` (opens the dialog, optionally pre-selecting a service; usable from server components), `InquiryForm` (3-step form, also embedded on /contact/), `FloatingQuoteButton` (md+ floating quote pill shown after scrolling past the hero). `InquiryButton attention="shine"|"pulse"|"both"` adds the `.cta-shine` / `.cta-pulse` effects from globals.css (auto-disabled for reduced motion)
 - `src/components/seo/` - `JsonLd` server component (structured data); `src/components/analytics/` - `GoogleTagManager` (container from `theme.analytics.gtmId`, override `NEXT_PUBLIC_GTM_ID`) and env-gated `GoogleAnalytics`
-- `src/components/admin/` - Admin-specific components (LogoutButton, invoices/)
+- `src/components/admin/` - Admin-specific components (LogoutButton, invoices/, estimates/, leads/)
 - Each directory has an `index.ts` barrel export
 
 ### Route Structure (Route Groups)
@@ -77,7 +77,8 @@ src/app/
     login/page.tsx                # Login page (no route guard)
     (protected)/                  # Route guard + admin shell
       layout.tsx                  # Client-side auth check + sidebar/topbar
-      dashboard/page.tsx          # Admin dashboard
+      dashboard/page.tsx          # Admin dashboard (incl. "New leads" figure)
+      leads/                      # Leads list (LeadsContent) + view/ (?id=) detail
       invoices/, estimates/       # List page + new/, edit/, view/ (use ?id= query params)
       service-items/, settings/
 ```
@@ -155,7 +156,7 @@ Everything server-side lives in one Firebase project, `jd-home-services-prod`, o
 | `settings/document` | Editable PDF copy (company details, terms, payment options) — `src/lib/pdf/settings.ts`. |
 | `counters/invoices`, `counters/estimates` | `{ "YYYYMM": lastSeq }` behind `INV-`/`EST-YYYYMM-NNN` numbering. |
 | `shared/{public_token}` | Public share-link copy of one invoice/estimate (client name/address/signature, totals, items, settings snapshot). Anyone may GET it while `share_enabled`; LIST is never allowed, so the unguessable token is the credential. Client email/phone are never included. |
-| `inquiries/{id}` | Website quote requests (public create only; the n8n lead bot reads/updates). |
+| `inquiries/{id}` | Leads: website quote requests (public create) plus leads added by hand in `/admin/leads` (`status: "manual"`). **camelCase** fields, unlike the rest. The n8n lead bot owns `status`/`notifiedAt`/`telegramMessageId`; admins own `stage`, `notes`, `followUpOn`, `clientId`, `updatedAt`. See **Leads** below. |
 
 Conventions: field names are **snake_case**, identical to the old Postgres columns, so the PDF adapters and forms are unchanged; dates are `YYYY-MM-DD` strings, timestamps ISO strings, money plain numbers; document ids are uuids generated client-side (`newId()`); Firestore rejects `undefined`, so every write goes through `clean()`.
 
@@ -169,10 +170,19 @@ Auth is fully client-side (required by `output: "export"`): `src/lib/firebase/cl
 
 ### Rules, emulators, scripts
 
-- `firestore.rules` — deploy with `firebase deploy --only firestore:rules`. Admin collections require `isAdmin()`; `shared` allows single-doc GET while `share_enabled`; `inquiries` rules are unchanged from the website-only days.
+- `firestore.rules` — deploy with `firebase deploy --only firestore:rules`. Admin collections require `isAdmin()`; `shared` allows single-doc GET while `share_enabled`. `inquiries`: the public create rule is unchanged (exact field set, `status == 'new'`); admins may also create `validManualLead()` docs (`status == 'manual'`), read everything, update any field except `status`/`notifiedAt`/`telegramMessageId`/`createdAt`, and delete only `status == 'manual'` docs; the lead bot may change only its three fields.
 - Local development against the emulators: `npm run emulators` (Auth 9099, Firestore 8080, UI 4000; the global `firebase` CLI needs Java 21, so on a Java 17 machine use `npx firebase-tools@13 emulators:start --only auth,firestore --project jd-home-services-prod`) plus `npm run dev:emulator` (sets `NEXT_PUBLIC_FIREBASE_EMULATOR=1`). `.claude/launch.json` has `jdhome-dev-emulator`. Emulator data is discarded on exit; seed it with the import script below.
 - `node scripts/migrate/import-firestore.mjs <export-dir> [--prod] [--verify-only]` — idempotent REST importer/verifier for the Supabase export (counts, totals and signature hashes). Production auth comes from `FIREBASE_ACCESS_TOKEN` or `gcloud auth print-access-token`; in emulator mode it also creates the admin users and writes their test passwords to `<export-dir>/emulator-admins.local.json`.
 - Backups: Spark has no scheduled Firestore backups. Export JSON before risky changes (the Firebase console can export, or extend the migrate script); the Supabase snapshot above is the pre-migration baseline.
+
+### Leads (`/admin/leads`)
+
+Every website quote request (`inquiries`) plus leads the owner adds by hand (calls, texts, walk-ins), in one list. Data layer: `src/lib/db/leads.ts` (`listLeads`, `getLead`, `createManualLead`, `updateLead`, `addLeadNote`, `deleteLead`, `LEAD_STAGES`, `LEAD_SOURCES`); display helpers and shared pieces in `src/components/admin/leads/`.
+- **Website fields** (camelCase, set by `src/lib/inquiries/submit.ts`): `service`, `serviceLabel` (garage-site leads from jdgaragedoors.ca start with `[jdgaragedoors.ca] `; the UI strips it and tags them "Garage site"), `details`, `city`, `timing`, `message`, `name`, `phone` ("Not provided" when email-only), `email`, `preferredContact`, `page`, optional `attribution` (gclid/gbraid/wbraid → "Google Ads" tag, else `utm_source`), `status`, `createdAt` (Timestamp; `listLeads` also tolerates ISO strings or a missing value and sorts in memory).
+- **Admin fields** (optional on old docs): `stage` (`new|contacted|quoted|booked|done|lost`, missing = `new`), `notes` (`{at, text}[]`, max 50 × 1,000 chars, appended with one atomic `arrayUnion` write), `followUpOn` (`YYYY-MM-DD` or null), `clientId` ("Save as client" reuses a client with the same phone or email, else `createClient`), `updatedAt`.
+- **`status` belongs to the n8n lead bot** (`new` → `notified` + `notifiedAt`, `telegramMessageId`). The admin UI never writes those three or `createdAt` on an existing lead; progress lives in `stage`. Leads added by hand are created with **`status: "manual"`** (+ `source`, `createdBy`) because the bot alerts on `status == "new"`: the owner already knows about a lead they typed in, so no Telegram message is sent.
+- Website leads are never deleted (rules forbid it); close them with stage "Lost". Only "manual" leads can be deleted.
+- The phone bottom bar shows Dashboard, Leads, Invoices, Estimates, Clients + "More" (Service Items, Settings); seven items do not fit at 360 px.
 
 ### Invoice & estimate system
 

@@ -153,3 +153,71 @@ export type AdminProfile = {
   email: string;
   username: string | null;
 };
+
+// ---------- Leads (`inquiries` collection) ----------
+//
+// Unlike the admin collections above, inquiries use camelCase fields: the public
+// website form (src/lib/inquiries/submit.ts), firestore.rules and the n8n lead bot
+// all depend on that shape, so it is kept as is. `status`, `notifiedAt` and
+// `telegramMessageId` belong to the lead bot; the admin panel never writes them on
+// an existing lead (it tracks progress in `stage` instead).
+
+export type LeadStage = "new" | "contacted" | "quoted" | "booked" | "done" | "lost";
+
+export type LeadSource =
+  | "phone-call"
+  | "text-message"
+  | "whatsapp"
+  | "google-profile"
+  | "social"
+  | "referral"
+  | "walk-in"
+  | "other";
+
+export type LeadNote = { at: string; text: string };
+
+export type LeadAttribution = {
+  gclid?: string;
+  gbraid?: string;
+  wbraid?: string;
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+  utm_content?: string;
+  landingPage?: string;
+};
+
+export type Lead = {
+  id: string;
+  /** One of INQUIRY_SERVICES (src/lib/inquiries/schema.ts). */
+  service: string;
+  /** Garage-site leads start with "[jdgaragedoors.ca] ". */
+  serviceLabel: string;
+  details: Record<string, unknown>;
+  city: string;
+  timing: string;
+  message: string;
+  name: string;
+  /** "Not provided" when the person left only an email. */
+  phone: string;
+  email: string;
+  preferredContact: "phone" | "text" | "email" | string;
+  page: string;
+  attribution?: LeadAttribution;
+  /** Lead bot: "new" → "notified". Leads added by hand: "manual" (no alert). */
+  status: string;
+  /** Normalised to an ISO string on read (stored as a Firestore Timestamp). */
+  createdAt: string | null;
+  notifiedAt?: string | null;
+  telegramMessageId?: string | number | null;
+  // Admin-owned, optional on older documents.
+  stage?: LeadStage;
+  notes?: LeadNote[];
+  followUpOn?: string | null;
+  clientId?: string | null;
+  updatedAt?: string;
+  // Leads added by hand only.
+  source?: LeadSource;
+  createdBy?: string;
+};

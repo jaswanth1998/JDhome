@@ -1,6 +1,6 @@
 # Firebase setup (website inquiries + admin panel)
 
-When someone submits **Get a free quote** on the website, the browser saves the request to **Cloud Firestore** in the `inquiries` collection of the `jd-home-services-prod` project. Notifications about new inquiries are handled separately (not part of this repo): an n8n workflow signs in as the Firebase Auth user `n8n-leads-bot@jd-home-services-prod.firebaseapp.com`, posts `status: "new"` inquiries to Telegram, then sets `status: "notified"`, `notifiedAt` and `telegramMessageId`. `firestore.rules` lets only that user read inquiries and change those three fields.
+When someone submits **Get a free quote** on the website, the browser saves the request to **Cloud Firestore** in the `inquiries` collection of the `jd-home-services-prod` project. Notifications about new inquiries are handled separately (not part of this repo): an n8n workflow signs in as the Firebase Auth user `n8n-leads-bot@jd-home-services-prod.firebaseapp.com`, posts `status: "new"` inquiries to Telegram, then sets `status: "notified"`, `notifiedAt` and `telegramMessageId`. `firestore.rules` lets only that user change those three fields; signed-in admins can also read inquiries and track them on the admin Leads page.
 
 ## How it's wired
 
@@ -27,7 +27,7 @@ Keep `firestore.rules`, `schema.ts`, and `submit.ts` in sync whenever a form fie
 
 ## Reading inquiries
 
-Firebase console → Firestore Database → `inquiries`. Sort by `createdAt`. You can change `status` by hand (e.g. to `contacted`) to keep track.
+Use the admin panel's **Leads** page (`/admin/leads`): it lists every inquiry newest first, and you track progress there with the stage (New, Contacted, Quoted, Booked, Done, Lost), notes and a follow-up date. Do not change `status` by hand in the Firebase console: it belongs to the Telegram alert bot (`new` → `notified`; leads added by hand on the Leads page use `manual` so they are not alerted).
 
 ## If submissions fail
 
