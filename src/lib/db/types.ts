@@ -217,6 +217,8 @@ export type Lead = {
   followUpOn?: string | null;
   clientId?: string | null;
   updatedAt?: string;
+  /** 6-character lead code: lead L<code>, invoice I<code>, estimate E<code>. */
+  leadRef?: string;
   // Leads added by hand only.
   source?: LeadSource;
   createdBy?: string;

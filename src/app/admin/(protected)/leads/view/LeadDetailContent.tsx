@@ -7,6 +7,8 @@ import {
   AlertCircle,
   ArrowLeft,
   Bell,
+  ClipboardList,
+  FileText,
   Loader2,
   Mail,
   MessageSquare,
@@ -25,8 +27,14 @@ import {
   addLeadNote,
   createClient,
   deleteLead,
+  ensureLeadRef,
+  findEstimateByNumber,
+  findInvoiceByNumber,
   getClient,
   getLead,
+  leadEstimateNumber,
+  leadIdLabel,
+  leadInvoiceNumber,
   leadStage,
   listClients,
   updateLead,
@@ -109,6 +117,8 @@ export default function LeadDetailContent() {
 
   const [lead, setLead] = useState<Lead | null>(null);
   const [clientName, setClientName] = useState<string | null>(null);
+  // The invoice / estimate already made from this lead (same code), if any.
+  const [linked, setLinked] = useState<{ invoiceId: string | null; estimateId: string | null } | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [reloadKey, setReloadKey] = useState(0);
   const [now, setNow] = useState(0);
@@ -129,6 +139,25 @@ export default function LeadDetailContent() {
       } catch {
         failed = true;
       }
+      if (next && !next.leadRef) {
+        try {
+          next = { ...next, leadRef: await ensureLeadRef(next.id) };
+        } catch {
+          /* shown without an id; assigned on the next load */
+        }
+      }
+      let docs: { invoiceId: string | null; estimateId: string | null } | null = null;
+      if (next?.leadRef) {
+        try {
+          const [inv, est] = await Promise.all([
+            findInvoiceByNumber(leadInvoiceNumber(next.leadRef)),
+            findEstimateByNumber(leadEstimateNumber(next.leadRef)),
+          ]);
+          docs = { invoiceId: inv?.id ?? null, estimateId: est?.id ?? null };
+        } catch {
+          docs = null;
+        }
+      }
       let name: string | null = null;
       if (next?.clientId) {
         try {
@@ -141,6 +170,7 @@ export default function LeadDetailContent() {
       setNow(Date.now());
       setLead(next);
       setClientName(name);
+      setLinked(docs);
       setState(failed ? "error" : next ? "ready" : "missing");
     })();
     return () => {
@@ -302,6 +332,9 @@ export default function LeadDetailContent() {
           <div className="flex flex-wrap items-center gap-1.5 mt-2">
             <OriginTag lead={lead} />
             <AdTag lead={lead} />
+            {lead.leadRef && (
+              <span className="text-xs font-mono font-semibold text-[var(--text-secondary)]">Lead {leadIdLabel(lead)}</span>
+            )}
             <span className="text-xs text-[var(--text-muted)]" title={formatDateTime(lead.createdAt)}>
               {timeAgo(lead.createdAt, now)}
             </span>
@@ -485,6 +518,39 @@ export default function LeadDetailContent() {
               </>
             )}
           </Section>
+
+          {lead.leadRef && (
+            <Section title="Invoice and estimate">
+              <p className="text-xs text-[var(--text-muted)] mb-3">
+                Made from this lead, they get the same id: invoice {leadInvoiceNumber(lead.leadRef)}, estimate{" "}
+                {leadEstimateNumber(lead.leadRef)}.
+              </p>
+              <div className="space-y-2">
+                {linked?.invoiceId ? (
+                  <Link href={`/admin/invoices/view?id=${linked.invoiceId}`} className="btn btn-outline btn-sm w-full !h-11">
+                    <FileText className="w-4 h-4" />
+                    Open invoice {leadInvoiceNumber(lead.leadRef)}
+                  </Link>
+                ) : (
+                  <Link href={`/admin/invoices/new?lead=${lead.id}`} className="btn btn-primary btn-sm w-full !h-11">
+                    <FileText className="w-4 h-4" />
+                    Create invoice
+                  </Link>
+                )}
+                {linked?.estimateId ? (
+                  <Link href={`/admin/estimates/view?id=${linked.estimateId}`} className="btn btn-outline btn-sm w-full !h-11">
+                    <ClipboardList className="w-4 h-4" />
+                    Open estimate {leadEstimateNumber(lead.leadRef)}
+                  </Link>
+                ) : (
+                  <Link href={`/admin/estimates/new?lead=${lead.id}`} className="btn btn-outline btn-sm w-full !h-11">
+                    <ClipboardList className="w-4 h-4" />
+                    Create estimate
+                  </Link>
+                )}
+              </div>
+            </Section>
+          )}
 
           <Section title="Where it came from" icon={<Bell className="w-4 h-4 text-[var(--text-muted)]" />}>
             <dl>

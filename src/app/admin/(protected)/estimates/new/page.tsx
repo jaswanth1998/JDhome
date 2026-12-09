@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import NewEstimateContent from "./NewEstimateContent";
 
 export const metadata = {
@@ -6,5 +7,10 @@ export const metadata = {
 };
 
 export default function NewEstimatePage() {
-  return <NewEstimateContent />;
+  // Suspense: the content reads ?lead= (useSearchParams) in a static export.
+  return (
+    <Suspense>
+      <NewEstimateContent />
+    </Suspense>
+  );
 }

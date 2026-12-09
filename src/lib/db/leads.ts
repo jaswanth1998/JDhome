@@ -12,9 +12,23 @@
  *   on `status == "new"` and then sets "notified". The admin panel never writes them on
  *   an existing lead. Leads added by hand are created with `status: "manual"` so the
  *   bot does not send a Telegram alert for something the owner typed in.
- * - `stage`, `notes`, `followUpOn`, `clientId`, `updatedAt` belong to the admin panel.
+ * - `stage`, `notes`, `followUpOn`, `clientId`, `updatedAt`, `leadRef` belong to the admin panel.
  */
-import { Timestamp, arrayUnion, deleteDoc, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import {
+  Timestamp,
+  arrayUnion,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  query,
+  runTransaction,
+  setDoc,
+  updateDoc,
+  where,
+} from "firebase/firestore";
 import { getFirebaseAuth } from "@/lib/firebase/client";
 import { INQUIRY_SERVICES, type InquiryService } from "@/lib/inquiries/schema";
 import { COLLECTIONS, clean, db, getAll, newId, nowIso } from "./core";
@@ -48,6 +62,79 @@ export const NOT_SPECIFIED = "Not specified";
 /** Prefix the sister site (jdgaragedoors.ca) puts on `serviceLabel`. */
 export const GARAGE_SITE_PREFIX = "[jdgaragedoors.ca]";
 
+// ---------- Lead ids (owner request 2026-12-09) ----------
+//
+// Every lead gets a random 6-character code in `leadRef`, e.g. "7K2Q9X". It is
+// shown as lead L7K2Q9X; the invoice made from that lead is I7K2Q9X and its
+// estimate E7K2Q9X. Invoices and estimates made without a lead keep the
+// INV-/EST-YYYYMM-NNN numbers. The code is assigned by the admin panel (the
+// public form cannot write it), the first time a lead is listed or opened.
+
+/** No 0/O, 1/I/L: the code is read out on the phone and typed by hand. */
+const LEAD_REF_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export const LEAD_REF_LENGTH = 6;
+
+function randomLeadRef(): string {
+  const bytes = new Uint32Array(LEAD_REF_LENGTH);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => LEAD_REF_ALPHABET[b % LEAD_REF_ALPHABET.length]).join("");
+}
+
+/** Lead id as shown on screen: "L7K2Q9X" (empty until the code is assigned). */
+export const leadIdLabel = (lead: Pick<Lead, "leadRef">) => (lead.leadRef ? `L${lead.leadRef}` : "");
+/** Invoice number for an invoice made from this lead. */
+export const leadInvoiceNumber = (leadRef: string) => `I${leadRef}`;
+/** Estimate number for an estimate made from this lead. */
+export const leadEstimateNumber = (leadRef: string) => `E${leadRef}`;
+
+async function leadRefTaken(ref: string): Promise<boolean> {
+  const snap = await getDocs(query(collection(db(), COLLECTIONS.inquiries), where("leadRef", "==", ref), limit(1)));
+  return !snap.empty;
+}
+
+/**
+ * Give one lead its code if it has none yet and return the code. Inside a
+ * transaction, so two open tabs can never give the same lead two codes.
+ * `taken` (codes already known to be in use) skips the uniqueness query.
+ */
+export async function ensureLeadRef(id: string, taken?: Set<string>): Promise<string> {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const candidate = randomLeadRef();
+    if (taken ? taken.has(candidate) : await leadRefTaken(candidate)) continue;
+    const ref = await runTransaction(db(), async (tx) => {
+      const leadDoc = doc(db(), COLLECTIONS.inquiries, id);
+      const snap = await tx.get(leadDoc);
+      if (!snap.exists()) throw new Error("This lead no longer exists.");
+      const existing = snap.data().leadRef;
+      if (typeof existing === "string" && existing) return existing;
+      tx.update(leadDoc, { leadRef: candidate });
+      return candidate;
+    });
+    taken?.add(ref);
+    return ref;
+  }
+  throw new Error("Could not create a lead id. Try again.");
+}
+
+/**
+ * Give every lead in the list that has no code one, and return the list with
+ * the codes filled in. Leads that fail keep no code and are retried next time.
+ */
+export async function ensureLeadRefs(leads: Lead[]): Promise<Lead[]> {
+  const missing = leads.filter((l) => !l.leadRef);
+  if (missing.length === 0) return leads;
+  const taken = new Set(leads.map((l) => l.leadRef).filter((r): r is string => !!r));
+  const assigned = new Map<string, string>();
+  for (const lead of missing) {
+    try {
+      assigned.set(lead.id, await ensureLeadRef(lead.id, taken));
+    } catch {
+      /* retried on the next load */
+    }
+  }
+  return leads.map((l) => (assigned.has(l.id) ? { ...l, leadRef: assigned.get(l.id) } : l));
+}
+
 /** Missing stage (older documents) = "new". */
 export const leadStage = (lead: Pick<Lead, "stage">): LeadStage => lead.stage ?? "new";
 
@@ -80,6 +167,7 @@ function normalise(raw: Record<string, unknown> & { id: string }): Lead {
     preferredContact: String(raw.preferredContact ?? "phone"),
     page: String(raw.page ?? ""),
     status: String(raw.status ?? ""),
+    leadRef: typeof raw.leadRef === "string" && raw.leadRef ? raw.leadRef : undefined,
     createdAt: toIso(raw.createdAt),
     notifiedAt: toIso(raw.notifiedAt),
     notes: Array.isArray(raw.notes) ? (raw.notes as LeadNote[]) : [],

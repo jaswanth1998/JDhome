@@ -3,7 +3,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowDown, ArrowDownUp, ArrowUp, Inbox, MapPin, Plus, RefreshCw, Search, X } from "lucide-react";
-import { LEAD_STAGES, leadStage, listLeads, updateLead, type Lead, type LeadStage } from "@/lib/db";
+import {
+  LEAD_STAGES,
+  ensureLeadRef,
+  ensureLeadRefs,
+  leadIdLabel,
+  leadStage,
+  listLeads,
+  updateLead,
+  type Lead,
+  type LeadStage,
+} from "@/lib/db";
 import {
   AdTag,
   ContactButtons,
@@ -131,6 +141,14 @@ export default function LeadsContent() {
         if (cancelled) return;
         setLeads(rows);
         setLoadError(null);
+        // Leads without an id (website leads, older leads) get one in the background.
+        if (rows.some((r) => !r.leadRef)) {
+          void ensureLeadRefs(rows).then((withRefs) => {
+            if (cancelled) return;
+            const refs = new Map(withRefs.map((r) => [r.id, r.leadRef]));
+            setLeads((current) => current.map((r) => (r.leadRef ? r : { ...r, leadRef: refs.get(r.id) })));
+          });
+        }
       } catch (e) {
         if (cancelled) return;
         setLoadError(e instanceof Error ? e.message : String(e));
@@ -171,6 +189,7 @@ export default function LeadsContent() {
       if (!q) return true;
       return (
         l.name.toLowerCase().includes(q) ||
+        leadIdLabel(l).toLowerCase().includes(q) ||
         l.email.toLowerCase().includes(q) ||
         l.city.toLowerCase().includes(q) ||
         l.message.toLowerCase().includes(q) ||
@@ -299,7 +318,7 @@ export default function LeadsContent() {
           <input
             type="search"
             className="input !h-10 !py-0 text-sm !pl-9"
-            placeholder="Search name, phone, email, city..."
+            placeholder="Search name, lead id, phone, email, city..."
             aria-label="Search leads"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -435,6 +454,7 @@ export default function LeadsContent() {
                     <td className="px-4 py-3 max-w-[220px]">
                       <p className="font-semibold text-[var(--text-primary)] truncate">{lead.name}</p>
                       <p className="text-xs text-[var(--text-muted)] truncate">
+                        {lead.leadRef && <span className="font-mono">{leadIdLabel(lead)} · </span>}
                         {hasPhone(lead) ? lead.phone : lead.email}
                         {hasCity(lead) && ` · ${lead.city}`}
                       </p>
@@ -490,6 +510,7 @@ export default function LeadsContent() {
                   <div className="min-w-0">
                     <p className="font-semibold text-[var(--text-primary)] truncate">{lead.name}</p>
                     <p className="text-sm text-[var(--text-secondary)] truncate">{displayService(lead)}</p>
+                    {lead.leadRef && <p className="text-xs font-mono text-[var(--text-muted)]">{leadIdLabel(lead)}</p>}
                   </div>
                   <LeadStageSelect
                     stage={leadStage(lead)}
@@ -536,6 +557,11 @@ export default function LeadsContent() {
                 [created, ...rows].sort((a, b) => Date.parse(b.createdAt ?? "0") - Date.parse(a.createdAt ?? "0")),
               );
               show("success", `Lead saved: ${created.name}`);
+              void ensureLeadRef(created.id)
+                .then((leadRef) => setLeads((rows) => rows.map((r) => (r.id === created.id ? { ...r, leadRef } : r))))
+                .catch(() => {
+                  /* assigned on the next load */
+                });
             }
           }}
         />
