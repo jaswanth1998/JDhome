@@ -2,16 +2,20 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Inbox, MapPin, Plus, RefreshCw, Search, X } from "lucide-react";
+import { AlertCircle, ArrowDown, ArrowDownUp, ArrowUp, Inbox, MapPin, Plus, RefreshCw, Search, X } from "lucide-react";
 import { LEAD_STAGES, leadStage, listLeads, updateLead, type Lead, type LeadStage } from "@/lib/db";
 import {
   AdTag,
   ContactButtons,
+  DEFAULT_LEAD_SORT,
+  LEAD_SORT_OPTIONS,
   FollowUpChip,
   LeadFormModal,
   LeadStageSelect,
   OriginTag,
   Toast,
+  defaultDir,
+  dirLabel,
   displayService,
   formatDateTime,
   hasCity,
@@ -19,10 +23,13 @@ import {
   isFollowUpDue,
   leadOrigin,
   localDay,
+  sortLeads,
   stageLabel,
   timeAgo,
   useToast,
   type LeadOrigin,
+  type LeadSort,
+  type LeadSortKey,
 } from "@/components/admin/leads";
 
 type Tab = "all" | LeadStage;
@@ -33,6 +40,16 @@ const ORIGIN_OPTIONS: { value: OriginFilter; label: string }[] = [
   { value: "website", label: "Website" },
   { value: "garage", label: "Garage site" },
   { value: "manual", label: "Added by hand" },
+];
+
+/** Desktop table columns; each header sorts by its own value. */
+const COLUMNS: { label: string; key: LeadSortKey }[] = [
+  { label: "Lead", key: "name" },
+  { label: "Service", key: "service" },
+  { label: "Received", key: "received" },
+  { label: "Follow-up", key: "followUp" },
+  { label: "Stage", key: "stage" },
+  { label: "Contact", key: "contact" },
 ];
 
 function SummaryFigure({
@@ -101,6 +118,7 @@ export default function LeadsContent() {
   const [search, setSearch] = useState("");
   const [origin, setOrigin] = useState<OriginFilter>("all");
   const [dueOnly, setDueOnly] = useState(false);
+  const [sort, setSort] = useState<LeadSort>(DEFAULT_LEAD_SORT);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [addOpenedAt, setAddOpenedAt] = useState<number | null>(null);
   const { toast, show, dismiss } = useToast();
@@ -168,7 +186,14 @@ export default function LeadsContent() {
     return c;
   }, [narrowed]);
 
-  const visible = tab === "all" ? narrowed : narrowed.filter((l) => leadStage(l) === tab);
+  const visible = useMemo(
+    () => sortLeads(tab === "all" ? narrowed : narrowed.filter((l) => leadStage(l) === tab), sort),
+    [narrowed, tab, sort],
+  );
+
+  /** Header click: same column flips the direction, a new column starts at its natural one. */
+  const sortBy = (key: LeadSortKey) =>
+    setSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: defaultDir(key) }));
   const filtersOn = search.trim() !== "" || origin !== "all" || dueOnly || tab !== "all";
 
   function clearFilters() {
@@ -292,6 +317,32 @@ export default function LeadsContent() {
             </option>
           ))}
         </select>
+        <div className="flex gap-2">
+          <select
+            className="input !h-10 !py-0 text-sm flex-1 sm:flex-none sm:!w-auto"
+            value={sort.key}
+            onChange={(e) => {
+              const key = e.target.value as LeadSortKey;
+              setSort({ key, dir: defaultDir(key) });
+            }}
+            aria-label="Sort leads by"
+          >
+            {LEAD_SORT_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                Sort: {o.label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => setSort((s) => ({ ...s, dir: s.dir === "asc" ? "desc" : "asc" }))}
+            className="inline-flex items-center gap-1.5 px-3 h-10 rounded-lg border border-[var(--border-light)] bg-white text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] whitespace-nowrap transition-colors"
+            aria-label={`Sort order: ${dirLabel(sort.key, sort.dir)}. Click to reverse.`}
+          >
+            <ArrowDownUp className="w-4 h-4" />
+            {dirLabel(sort.key, sort.dir)}
+          </button>
+        </div>
         {dueOnly && (
           <button
             onClick={() => setDueOnly(false)}
@@ -347,16 +398,31 @@ export default function LeadsContent() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-[var(--border-light)] bg-[var(--neutral-lightest-gray)]">
-                  {["Lead", "Service", "Received", "Follow-up", "Stage", "Contact"].map((h, i) => (
-                    <th
-                      key={h}
-                      className={`px-4 py-3 font-semibold text-[var(--text-muted)] text-xs uppercase tracking-wider ${
-                        i === 5 ? "text-right" : "text-left"
-                      }`}
-                    >
-                      {h}
-                    </th>
-                  ))}
+                  {COLUMNS.map(({ label, key }, i) => {
+                    const active = sort.key === key;
+                    const Arrow = active ? (sort.dir === "asc" ? ArrowUp : ArrowDown) : ArrowDownUp;
+                    return (
+                      <th
+                        key={key}
+                        aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
+                        className={`px-4 py-3 font-semibold text-xs uppercase tracking-wider ${
+                          i === COLUMNS.length - 1 ? "text-right" : "text-left"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => sortBy(key)}
+                          title={`Sort by ${label.toLowerCase()}`}
+                          className={`inline-flex items-center gap-1 uppercase tracking-wider hover:text-[var(--text-primary)] transition-colors ${
+                            active ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"
+                          }`}
+                        >
+                          {label}
+                          <Arrow className={`w-3.5 h-3.5 ${active ? "" : "opacity-40"}`} aria-hidden="true" />
+                        </button>
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody>
