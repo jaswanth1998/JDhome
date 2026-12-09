@@ -97,8 +97,8 @@ export default function UploadInvoiceContent() {
 
     const number = invoiceNumber.trim();
     if (!clientId) return setError("Choose a client");
-    if (clientId === NEW_CLIENT && (!clientName.trim() || !clientEmail.trim()))
-      return setError("Enter the new client's name and email");
+    if (clientId === NEW_CLIENT && !clientName.trim())
+      return setError("Enter the new client's name");
     if (!sentFrom.trim())
       return setError("Enter the company the invoice was sent from");
     if (!number) return setError("Enter the invoice number");
@@ -227,7 +227,8 @@ export default function UploadInvoiceContent() {
             <option value={NEW_CLIENT}>+ New client</option>
             {clients.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name} ({c.email})
+                {c.name}
+                {c.email ? ` (${c.email})` : ""}
               </option>
             ))}
           </select>
@@ -245,7 +246,7 @@ export default function UploadInvoiceContent() {
               />
             </div>
             <div>
-              <label className={labelClass}>Client Email</label>
+              <label className={labelClass}>Client Email (optional)</label>
               <input
                 type="email"
                 className="input !h-10 text-sm"

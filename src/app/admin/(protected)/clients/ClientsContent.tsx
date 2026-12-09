@@ -183,7 +183,9 @@ export default function ClientsContent() {
     const name = form.name.trim();
     const email = form.email.trim();
     if (!name) return setError("Name is required");
-    if (!email) return setError("Email is required");
+    // Email is optional (owner request 2026-12-09); check it only when given
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      return setError("Invalid email address");
 
     setIsSaving(true);
     setError(null);
@@ -233,7 +235,7 @@ export default function ClientsContent() {
     ? clients.filter(
         (c) =>
           c.name.toLowerCase().includes(q) ||
-          c.email.toLowerCase().includes(q) ||
+          (c.email ?? "").toLowerCase().includes(q) ||
           c.phone?.toLowerCase().includes(q) ||
           c.address?.toLowerCase().includes(q),
       )
@@ -305,8 +307,8 @@ export default function ClientsContent() {
                       {client.name}
                     </p>
                     <p className="text-xs text-[var(--text-muted)] truncate">
-                      {client.email}
-                      {client.phone && ` · ${client.phone}`}
+                      {[client.email, client.phone].filter(Boolean).join(" · ") ||
+                        "No email or phone"}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
@@ -459,7 +461,7 @@ export default function ClientsContent() {
                 />
               </div>
               <div>
-                <label className={labelClass}>Email *</label>
+                <label className={labelClass}>Email</label>
                 <input
                   type="email"
                   className="input !h-10 text-sm"

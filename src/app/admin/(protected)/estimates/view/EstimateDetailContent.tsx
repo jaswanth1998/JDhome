@@ -83,6 +83,12 @@ export default function EstimateDetailContent() {
 
   async function handleSend() {
     if (!estimate || !client) return;
+    if (!client.email?.trim()) {
+      alert(
+        "This client has no email address. Add one (Edit estimate or Clients) to email it, or use Copy share link / Download instead.",
+      );
+      return;
+    }
     const action = estimate.status === "draft" ? "send" : "resend";
     setActionLoading(action);
     try {
@@ -209,7 +215,8 @@ export default function EstimateDetailContent() {
               <EstimateStatusBadge status={estimate.status} />
             </div>
             <p className="text-xs sm:text-sm text-[var(--text-muted)] truncate">
-              {client.name} &middot; {client.email}
+              {client.name}
+              {client.email ? ` · ${client.email}` : ""}
             </p>
           </div>
         </div>
@@ -370,7 +377,9 @@ export default function EstimateDetailContent() {
               </p>
               <p>
                 <span className="text-[var(--text-muted)]">Email:</span>{" "}
-                <span className="font-medium">{client.email}</span>
+                <span className="font-medium">
+                  {client.email || "Not provided"}
+                </span>
               </p>
               {client.phone && (
                 <p>

@@ -191,7 +191,7 @@ export function EstimateForm({
   function selectClient(client: Client) {
     setClientId(client.id);
     setClientName(client.name);
-    setClientEmail(client.email);
+    setClientEmail(client.email ?? "");
     setClientPhone(client.phone ?? "");
     setClientAddress(client.address ?? "");
     setShowClientSearch(false);
@@ -289,8 +289,11 @@ export function EstimateForm({
     if (!autoGenerate && !estimateNumber.trim())
       return "Estimate number is required (or switch to auto-generate)";
     if (!clientName.trim()) return "Client name is required";
-    if (!clientEmail.trim()) return "Client email is required";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail))
+    // Email is optional (owner request 2026-12-09); check it only when given
+    if (
+      clientEmail.trim() &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail.trim())
+    )
       return "Invalid email address";
     if (items.length === 0) return "Add at least one line item";
     for (let i = 0; i < items.length; i++) {
@@ -392,12 +395,12 @@ export function EstimateForm({
           </div>
           <div>
             <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-              Email *
+              Email
             </label>
             <input
               type="email"
               className="input !h-10 text-sm"
-              placeholder="client@email.com"
+              placeholder="client@email.com (optional)"
               value={clientEmail}
               onChange={(e) => setClientEmail(e.target.value)}
             />

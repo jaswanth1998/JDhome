@@ -98,6 +98,12 @@ export default function InvoiceDetailContent() {
 
   async function handleSend() {
     if (!invoice) return;
+    if (!invoice.client.email?.trim()) {
+      alert(
+        "This client has no email address. Add one (Edit invoice or Clients) to email it, or use Copy share link / Download instead.",
+      );
+      return;
+    }
     const action = invoice.status === "draft" ? "send" : "resend";
     setActionLoading(action);
     try {
@@ -224,7 +230,8 @@ export default function InvoiceDetailContent() {
               )}
             </div>
             <p className="text-xs sm:text-sm text-[var(--text-muted)] truncate">
-              {invoice.client.name} &middot; {invoice.client.email}
+              {invoice.client.name}
+              {invoice.client.email ? ` · ${invoice.client.email}` : ""}
             </p>
             {invoice.sent_from_company && (
               <p className="text-xs sm:text-sm text-[var(--text-muted)] truncate">
@@ -381,7 +388,9 @@ export default function InvoiceDetailContent() {
               </p>
               <p>
                 <span className="text-[var(--text-muted)]">Email:</span>{" "}
-                <span className="font-medium">{invoice.client.email}</span>
+                <span className="font-medium">
+                  {invoice.client.email || "Not provided"}
+                </span>
               </p>
               {invoice.client.phone && (
                 <p>
