@@ -207,12 +207,7 @@ export async function addLeadNote(id: string, text: string): Promise<LeadNote> {
   return note;
 }
 
-/** Delete a lead added by hand. Website leads are never deleted; mark them "Lost". */
+/** Delete a lead (website or added by hand). This cannot be undone. */
 export async function deleteLead(id: string): Promise<void> {
-  const lead = await getLead(id);
-  if (!lead) return;
-  if (lead.status !== "manual") {
-    throw new Error("Website leads cannot be deleted. Set the stage to Lost instead.");
-  }
   await deleteDoc(doc(db(), COLLECTIONS.inquiries, id));
 }

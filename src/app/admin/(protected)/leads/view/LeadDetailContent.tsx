@@ -507,15 +507,13 @@ export default function LeadDetailContent() {
             </dl>
           </Section>
 
-          {isManual && (
-            <button
-              onClick={() => setConfirmDelete(true)}
-              className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition-colors"
-            >
-              <Trash2 className="w-4 h-4" />
-              Delete lead
-            </button>
-          )}
+          <button
+            onClick={() => setConfirmDelete(true)}
+            className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition-colors"
+          >
+            <Trash2 className="w-4 h-4" />
+            Delete lead
+          </button>
         </div>
       </div>
 
@@ -539,6 +537,7 @@ export default function LeadDetailContent() {
           message={
             <>
               <strong>{lead.name}</strong> and all its notes will be removed. This cannot be undone.
+              {!isManual && " To keep a record of a real customer instead, set the stage to Lost."}
             </>
           }
           confirmLabel="Delete"

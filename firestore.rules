@@ -160,8 +160,8 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['status', 'notifiedAt', 'telegramMessageId']))
         || (isAdmin() && validLeadAdminUpdate());
-      // Only leads added by hand; website leads are closed as "Lost", never deleted.
-      allow delete: if isAdmin() && resource.data.status == 'manual';
+      // Admins may delete any lead (owner's request, 2026-12-09: spam, tests, duplicates).
+      allow delete: if isAdmin();
     }
 
     // ----- Admin panel -----------------------------------------------------
