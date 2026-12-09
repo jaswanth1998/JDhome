@@ -211,7 +211,7 @@ export function MonthlySummary() {
       </div>
 
       {/* Desktop table */}
-      <div className="hidden sm:block bg-white rounded-lg border border-[var(--border-light)] overflow-hidden">
+      <div className="hidden lg:block bg-white rounded-lg border border-[var(--border-light)] overflow-hidden">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-[var(--border-light)] bg-[var(--neutral-lightest-gray)]">
@@ -339,7 +339,7 @@ export function MonthlySummary() {
       </div>
 
       {/* Mobile cards */}
-      <div className="sm:hidden space-y-2">
+      <div className="lg:hidden space-y-2">
         {rows.map((r) => (
           <div
             key={r.month}

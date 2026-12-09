@@ -25,7 +25,7 @@ export function Toast({ toast, onDismiss }: { toast: ToastMessage | null; onDism
     <div
       role="status"
       aria-live="polite"
-      className="fixed left-1/2 -translate-x-1/2 bottom-20 md:bottom-6 z-[60] w-[calc(100%-2rem)] max-w-sm pointer-events-none"
+      className="fixed left-1/2 -translate-x-1/2 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] md:bottom-6 z-[60] w-[calc(100%-2rem)] max-w-sm pointer-events-none"
     >
       {toast && (
         <div

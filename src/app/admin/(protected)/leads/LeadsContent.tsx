@@ -242,7 +242,7 @@ export default function LeadsContent() {
       </div>
 
       {/* Stage tabs */}
-      <div className="flex gap-1 bg-[var(--neutral-light-gray)] rounded-lg p-1 overflow-x-auto no-scrollbar mb-3" role="tablist" aria-label="Stage">
+      <div className="flex flex-wrap lg:flex-nowrap gap-1 bg-[var(--neutral-light-gray)] rounded-lg p-1 lg:overflow-x-auto no-scrollbar mb-3" role="tablist" aria-label="Stage">
         {(["all", ...LEAD_STAGES.map((s) => s.value)] as Tab[]).map((t) => (
           <button
             key={t}

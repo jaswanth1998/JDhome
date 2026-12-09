@@ -182,7 +182,7 @@ Every website quote request (`inquiries`) plus leads the owner adds by hand (cal
 - **Admin fields** (optional on old docs): `stage` (`new|contacted|quoted|booked|done|lost`, missing = `new`), `notes` (`{at, text}[]`, max 50 × 1,000 chars, appended with one atomic `arrayUnion` write), `followUpOn` (`YYYY-MM-DD` or null), `clientId` ("Save as client" reuses a client with the same phone or email, else `createClient`), `updatedAt`.
 - **`status` belongs to the n8n lead bot** (`new` → `notified` + `notifiedAt`, `telegramMessageId`). The admin UI never writes those three or `createdAt` on an existing lead; progress lives in `stage`. Leads added by hand are created with **`status: "manual"`** (+ `source`, `createdBy`) because the bot alerts on `status == "new"`: the owner already knows about a lead they typed in, so no Telegram message is sent.
 - Website leads are never deleted (rules forbid it); close them with stage "Lost". Only "manual" leads can be deleted.
-- The phone bottom bar shows Dashboard, Leads, Invoices, Estimates, Clients + "More" (Service Items, Settings); seven items do not fit at 360 px.
+- On phones (below `md`) the admin pages are listed in a vertical drop-down opened by the menu button in the top bar (owner request 2026-12-09, no bottom bar); the admin lists (leads, invoices, estimates, service items, monthly summary) show stacked cards below `lg` and their filter tabs wrap instead of scrolling sideways.
 
 ### Invoice & estimate system
 

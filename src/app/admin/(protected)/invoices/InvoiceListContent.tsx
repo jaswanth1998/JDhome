@@ -224,7 +224,7 @@ export default function InvoiceListContent() {
         <>
       {/* Tabs + Search */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
-        <div className="flex gap-1 bg-[var(--neutral-light-gray)] rounded-lg p-1 overflow-x-auto">
+        <div className="flex flex-wrap lg:flex-nowrap gap-1 bg-[var(--neutral-light-gray)] rounded-lg p-1 lg:overflow-x-auto">
           {STATUS_TABS.map((tab) => (
             <button
               key={tab}
@@ -292,7 +292,7 @@ export default function InvoiceListContent() {
       ) : (
         <>
           {/* Desktop table */}
-          <div className="hidden sm:block bg-white rounded-lg border border-[var(--border-light)] overflow-hidden">
+          <div className="hidden lg:block bg-white rounded-lg border border-[var(--border-light)] overflow-hidden">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-[var(--border-light)] bg-[var(--neutral-lightest-gray)]">
@@ -421,7 +421,7 @@ export default function InvoiceListContent() {
           </div>
 
           {/* Mobile card list */}
-          <div className="sm:hidden space-y-2">
+          <div className="lg:hidden space-y-2">
             {filtered.map((inv) => (
               <div
                 key={inv.id}
