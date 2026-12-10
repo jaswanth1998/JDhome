@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowDown, ArrowDownUp, ArrowUp, Inbox, MapPin, Plus, RefreshCw, Search, X } from "lucide-react";
+import { AlertCircle, ArrowDown, ArrowDownUp, ArrowUp, Check, Inbox, MapPin, Plus, RefreshCw, Search, X } from "lucide-react";
 import {
   LEAD_STAGES,
   ensureLeadRef,
@@ -42,7 +42,6 @@ import {
   type LeadSortKey,
 } from "@/components/admin/leads";
 
-type Tab = "all" | LeadStage;
 type OriginFilter = "all" | LeadOrigin;
 
 const ORIGIN_OPTIONS: { value: OriginFilter; label: string }[] = [
@@ -124,7 +123,8 @@ export default function LeadsContent() {
   /** Page clock, refreshed on each load (keeps render pure). */
   const [now, setNow] = useState(0);
 
-  const [tab, setTab] = useState<Tab>("all");
+  // Stages shown; empty = all. Several can be picked at once (owner request 2026-12-09).
+  const [stages, setStages] = useState<LeadStage[]>([]);
   const [search, setSearch] = useState("");
   const [origin, setOrigin] = useState<OriginFilter>("all");
   const [dueOnly, setDueOnly] = useState(false);
@@ -200,26 +200,35 @@ export default function LeadsContent() {
   }, [leads, search, origin, dueOnly, today]);
 
   const counts = useMemo(() => {
-    const c: Record<Tab, number> = { all: narrowed.length, new: 0, contacted: 0, quoted: 0, booked: 0, done: 0, lost: 0 };
+    const c: Record<"all" | LeadStage, number> = { all: narrowed.length, new: 0, contacted: 0, quoted: 0, booked: 0, done: 0, lost: 0 };
     for (const l of narrowed) c[leadStage(l)] += 1;
     return c;
   }, [narrowed]);
 
   const visible = useMemo(
-    () => sortLeads(tab === "all" ? narrowed : narrowed.filter((l) => leadStage(l) === tab), sort),
-    [narrowed, tab, sort],
+    () => sortLeads(stages.length === 0 ? narrowed : narrowed.filter((l) => stages.includes(leadStage(l))), sort),
+    [narrowed, stages, sort],
   );
 
   /** Header click: same column flips the direction, a new column starts at its natural one. */
   const sortBy = (key: LeadSortKey) =>
     setSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: defaultDir(key) }));
-  const filtersOn = search.trim() !== "" || origin !== "all" || dueOnly || tab !== "all";
+  const filtersOn = search.trim() !== "" || origin !== "all" || dueOnly || stages.length > 0;
+  const onlyNew = stages.length === 1 && stages[0] === "new";
+
+  /** Tapping a stage adds it to or removes it from the selection. */
+  const toggleStage = (stage: LeadStage) =>
+    setStages((current) => {
+      const next = current.includes(stage) ? current.filter((s) => s !== stage) : [...current, stage];
+      // Every stage picked is the same as "All".
+      return next.length === LEAD_STAGES.length ? [] : next;
+    });
 
   function clearFilters() {
     setSearch("");
     setOrigin("all");
     setDueOnly(false);
-    setTab("all");
+    setStages([]);
   }
 
   async function changeStage(lead: Lead, stage: LeadStage) {
@@ -269,10 +278,10 @@ export default function LeadsContent() {
         <SummaryFigure
           label="New"
           value={summary.fresh}
-          active={tab === "new" && !dueOnly}
+          active={onlyNew && !dueOnly}
           onClick={() => {
             setDueOnly(false);
-            setTab(tab === "new" ? "all" : "new");
+            setStages(onlyNew ? [] : ["new"]);
           }}
         />
         <SummaryFigure
@@ -285,31 +294,43 @@ export default function LeadsContent() {
         <SummaryFigure label="This month" value={summary.month} />
       </div>
 
-      {/* Stage tabs */}
-      <div className="flex flex-wrap lg:flex-nowrap gap-1 bg-[var(--neutral-light-gray)] rounded-lg p-1 lg:overflow-x-auto no-scrollbar mb-3" role="tablist" aria-label="Stage">
-        {(["all", ...LEAD_STAGES.map((s) => s.value)] as Tab[]).map((t) => (
-          <button
-            key={t}
-            role="tab"
-            aria-selected={tab === t}
-            onClick={() => setTab(t)}
-            className={`px-3 h-8 rounded-md text-xs font-medium transition-colors whitespace-nowrap inline-flex items-center gap-1.5 ${
-              tab === t
-                ? "bg-white text-[var(--text-primary)] shadow-sm"
-                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            {t === "all" ? "All" : stageLabel(t)}
-            <span
-              className={`min-w-5 px-1 rounded-full text-[10px] leading-4 ${
-                tab === t ? "bg-[var(--neutral-light-gray)]" : "bg-white/60"
+      {/* Stage filter: "All", or any mix of stages */}
+      <div
+        className="flex flex-wrap lg:flex-nowrap gap-1 bg-[var(--neutral-light-gray)] rounded-lg p-1 lg:overflow-x-auto no-scrollbar mb-1"
+        role="group"
+        aria-label="Show stages"
+      >
+        {(["all", ...LEAD_STAGES.map((s) => s.value)] as const).map((t) => {
+          const on = t === "all" ? stages.length === 0 : stages.includes(t);
+          return (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={on}
+              onClick={() => (t === "all" ? setStages([]) : toggleStage(t))}
+              className={`px-3 h-8 rounded-md text-xs font-medium transition-colors whitespace-nowrap inline-flex items-center gap-1.5 ${
+                on ? "bg-white text-[var(--text-primary)] shadow-sm" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
-              {counts[t]}
-            </span>
-          </button>
-        ))}
+              {t !== "all" && (
+                <span
+                  aria-hidden="true"
+                  className={`w-3.5 h-3.5 rounded border inline-flex items-center justify-center ${
+                    on ? "bg-[var(--navy-800)] border-[var(--navy-800)] text-white" : "border-[var(--border-light)] bg-white"
+                  }`}
+                >
+                  {on && <Check className="w-2.5 h-2.5" strokeWidth={3} />}
+                </span>
+              )}
+              {t === "all" ? "All" : stageLabel(t)}
+              <span className={`min-w-5 px-1 rounded-full text-[10px] leading-4 ${on ? "bg-[var(--neutral-light-gray)]" : "bg-white/60"}`}>
+                {counts[t]}
+              </span>
+            </button>
+          );
+        })}
       </div>
+      <p className="text-xs text-[var(--text-muted)] mb-3">Tap more than one stage to see them together.</p>
 
       {/* Search + origin */}
       <div className="flex flex-col sm:flex-row gap-2 mb-4">
