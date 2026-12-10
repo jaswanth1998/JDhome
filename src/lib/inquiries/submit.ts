@@ -1,7 +1,7 @@
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { getDb } from "@/lib/firebase/client";
 import type { Attribution } from "@/lib/tracking/attribution";
-import { serviceLabel, type InquiryFormValues } from "./schema";
+import { choiceService, serviceLabel, type InquiryFormValues } from "./schema";
 
 export const INQUIRIES_COLLECTION = "inquiries";
 
@@ -22,7 +22,7 @@ export async function submitInquiry(
   // phone value, so an email-only request stores "Not provided" there.
   const phone = values.phone.trim();
   const ref = await addDoc(collection(getDb(), INQUIRIES_COLLECTION), {
-    service: values.service,
+    service: choiceService(values.service),
     serviceLabel: serviceLabel(values.service),
     details: {},
     city: "Not specified",

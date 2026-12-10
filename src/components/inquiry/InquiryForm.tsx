@@ -19,6 +19,7 @@ import {
   Phone,
   Plus,
   Send,
+  Settings2,
   Star,
   Warehouse,
   Wrench,
@@ -29,14 +30,15 @@ import { trackMetaEvent } from "@/components/analytics";
 import { Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { getAttribution, toE164 } from "@/lib/tracking/attribution";
-import { INQUIRY_SERVICES, inquirySchema, type InquiryFormValues, type InquiryService } from "@/lib/inquiries/schema";
+import { INQUIRY_CHOICES, inquirySchema, type InquiryChoice, type InquiryFormValues } from "@/lib/inquiries/schema";
 
 /** Short Google review shown under the send button (theme.testimonials id). */
 const FORM_REVIEW_ID = 5;
 
-const serviceIcons: Record<InquiryService, LucideIcon> = {
+const serviceIcons: Record<InquiryChoice, LucideIcon> = {
   "garage-repair": Wrench,
   "garage-install": Warehouse,
+  "garage-opener-install": Settings2,
   "security-cameras": Cctv,
   locksmith: KeyRound,
   "car-lockout": Car,
@@ -44,7 +46,7 @@ const serviceIcons: Record<InquiryService, LucideIcon> = {
 };
 
 interface InquiryFormProps {
-  defaultService?: InquiryService;
+  defaultService?: InquiryChoice;
   /** Called after a successful submission (e.g. to show a close button). */
   onClose?: () => void;
   className?: string;
@@ -198,7 +200,7 @@ export function InquiryForm({ defaultService, onClose, className }: InquiryFormP
       <fieldset>
         <legend className="sr-only">Service needed</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {INQUIRY_SERVICES.map((option) => {
+          {INQUIRY_CHOICES.map((option) => {
             const Icon = serviceIcons[option.value];
             const selected = service === option.value;
             return (

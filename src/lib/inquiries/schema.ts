@@ -19,6 +19,23 @@ export const INQUIRY_SERVICES = [
 export type InquiryService = (typeof INQUIRY_SERVICES)[number]["value"];
 export type InquiryServiceGroup = (typeof INQUIRY_SERVICES)[number]["group"];
 
+/**
+ * The choices shown under "What do you need?" on the public form. Most are the services
+ * above; a few are finer picks that are saved under one of them (`service`) with their
+ * own label, so `firestore.rules` and the admin panel keep working unchanged.
+ */
+const EXTRA_CHOICES = [
+  { value: "garage-opener-install", label: "Garage door opener installation", service: "garage-install" },
+] as const satisfies readonly { value: string; label: string; service: InquiryService }[];
+
+export const INQUIRY_CHOICES: readonly { value: InquiryChoice; label: string; service: InquiryService }[] = [
+  ...INQUIRY_SERVICES.slice(0, 2).map((s) => ({ value: s.value, label: s.label, service: s.value })),
+  ...EXTRA_CHOICES,
+  ...INQUIRY_SERVICES.slice(2).map((s) => ({ value: s.value, label: s.label, service: s.value })),
+];
+
+export type InquiryChoice = InquiryService | (typeof EXTRA_CHOICES)[number]["value"];
+
 // Digits plus common formatting, e.g. "(905) 555-0123" or "+1 905.555.0123".
 const phonePattern = /^[+\d\s\-().]{7,30}$/;
 const phoneDigits = (value: string) => value.replace(/\D/g, "").length;
@@ -30,7 +47,7 @@ const phoneDigits = (value: string) => value.replace(/\D/g, "").length;
  */
 export const inquirySchema = z
   .object({
-    service: z.enum(INQUIRY_SERVICES.map((s) => s.value) as [InquiryService, ...InquiryService[]], {
+    service: z.enum(INQUIRY_CHOICES.map((s) => s.value) as [InquiryChoice, ...InquiryChoice[]], {
       message: "Choose what you need help with",
     }),
     name: z.string().trim().min(2, "Please enter your name").max(80),
@@ -56,8 +73,13 @@ export const inquirySchema = z
 
 export type InquiryFormValues = z.infer<typeof inquirySchema>;
 
-export function serviceLabel(value: InquiryService): string {
-  return INQUIRY_SERVICES.find((s) => s.value === value)?.label ?? value;
+export function serviceLabel(value: InquiryChoice): string {
+  return INQUIRY_CHOICES.find((s) => s.value === value)?.label ?? value;
+}
+
+/** The service a form choice is saved under (one of `INQUIRY_SERVICES`). */
+export function choiceService(value: InquiryChoice): InquiryService {
+  return INQUIRY_CHOICES.find((s) => s.value === value)?.service ?? "other";
 }
 
 export function serviceGroup(value: InquiryService | undefined): InquiryServiceGroup | undefined {
