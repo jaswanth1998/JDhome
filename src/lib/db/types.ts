@@ -162,7 +162,7 @@ export type AdminProfile = {
 // `telegramMessageId` belong to the lead bot; the admin panel never writes them on
 // an existing lead (it tracks progress in `stage` instead).
 
-export type LeadStage = "new" | "contacted" | "quoted" | "booked" | "done" | "lost";
+export type LeadStage = "new" | "contacted" | "quoted" | "approved" | "booked" | "done" | "lost";
 
 export type LeadSource =
   | "phone-call"

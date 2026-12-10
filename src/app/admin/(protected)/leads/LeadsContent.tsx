@@ -200,7 +200,7 @@ export default function LeadsContent() {
   }, [leads, search, origin, dueOnly, today]);
 
   const counts = useMemo(() => {
-    const c: Record<"all" | LeadStage, number> = { all: narrowed.length, new: 0, contacted: 0, quoted: 0, booked: 0, done: 0, lost: 0 };
+    const c: Record<"all" | LeadStage, number> = { all: narrowed.length, new: 0, contacted: 0, quoted: 0, approved: 0, booked: 0, done: 0, lost: 0 };
     for (const l of narrowed) c[leadStage(l)] += 1;
     return c;
   }, [narrowed]);

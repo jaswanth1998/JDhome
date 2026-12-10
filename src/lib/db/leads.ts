@@ -38,6 +38,7 @@ export const LEAD_STAGES: { value: LeadStage; label: string }[] = [
   { value: "new", label: "New" },
   { value: "contacted", label: "Contacted" },
   { value: "quoted", label: "Quoted" },
+  { value: "approved", label: "Approved" },
   { value: "booked", label: "Booked" },
   { value: "done", label: "Done" },
   { value: "lost", label: "Lost" },
