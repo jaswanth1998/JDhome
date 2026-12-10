@@ -288,7 +288,7 @@ export default function LeadDetailContent() {
           name: lead.name,
           email: lead.email,
           phone: hasPhone(lead) ? lead.phone : null,
-          address: null,
+          address: lead.address || null,
         });
       }
       await updateLead(lead.id, { clientId: client.id });
@@ -424,6 +424,13 @@ export default function LeadDetailContent() {
             <dl>
               <Row label="Service">{displayService(lead)}</Row>
               <Row label="City">{hasCity(lead) ? lead.city : <span className="text-[var(--text-muted)]">Not given</span>}</Row>
+              <Row label="Address">
+                {lead.address ? (
+                  <span className="whitespace-pre-wrap">{lead.address}</span>
+                ) : (
+                  <span className="text-[var(--text-muted)]">Not given</span>
+                )}
+              </Row>
               {lead.timing && lead.timing !== NOT_SPECIFIED && <Row label="Timing">{lead.timing}</Row>}
               {details.map(([k, v]) => (
                 <Row key={k} label={DETAIL_LABELS[k] ?? k}>

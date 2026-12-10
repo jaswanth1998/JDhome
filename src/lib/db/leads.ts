@@ -12,7 +12,7 @@
  *   on `status == "new"` and then sets "notified". The admin panel never writes them on
  *   an existing lead. Leads added by hand are created with `status: "manual"` so the
  *   bot does not send a Telegram alert for something the owner typed in.
- * - `stage`, `notes`, `followUpOn`, `clientId`, `updatedAt`, `leadRef` belong to the admin panel.
+ * - `stage`, `notes`, `followUpOn`, `clientId`, `updatedAt`, `leadRef`, `address` belong to the admin panel.
  */
 import {
   Timestamp,
@@ -58,6 +58,7 @@ export const LEAD_SOURCES: { value: LeadSource; label: string }[] = [
 
 export const LEAD_NOTE_MAX_LENGTH = 1000;
 export const LEAD_NOTES_MAX = 50;
+export const LEAD_ADDRESS_MAX_LENGTH = 200;
 /** Shown (and stored) when a lead has no phone number; the rules require a value. */
 export const NO_PHONE = "Not provided";
 export const NOT_SPECIFIED = "Not specified";
@@ -170,6 +171,7 @@ function normalise(raw: Record<string, unknown> & { id: string }): Lead {
     page: String(raw.page ?? ""),
     status: String(raw.status ?? ""),
     leadRef: typeof raw.leadRef === "string" && raw.leadRef ? raw.leadRef : undefined,
+    address: typeof raw.address === "string" ? raw.address : "",
     createdAt: toIso(raw.createdAt),
     notifiedAt: toIso(raw.notifiedAt),
     notes: Array.isArray(raw.notes) ? (raw.notes as LeadNote[]) : [],
@@ -200,6 +202,8 @@ export type ManualLeadInput = {
   service: InquiryService;
   source: LeadSource;
   city?: string;
+  /** Job address; copied into invoices and estimates made from the lead. */
+  address?: string;
   message?: string;
   /** When the call/text came in; defaults to now. */
   receivedAt?: Date;
@@ -239,7 +243,17 @@ export async function createManualLead(input: ManualLeadInput): Promise<Lead> {
   // Added after clean(): clean() would flatten the Timestamp into a plain map.
   const createdAt = Timestamp.fromDate(received);
   await setDoc(doc(db(), COLLECTIONS.inquiries, id), { ...data, createdAt });
-  return normalise({ id, ...data, createdAt });
+  // The address goes in a second write: the create rule for hand-added leads
+  // lists its fields exactly and has no `address`, while admin updates may set it.
+  const address = input.address?.trim().slice(0, LEAD_ADDRESS_MAX_LENGTH) ?? "";
+  if (address) {
+    try {
+      await updateDoc(doc(db(), COLLECTIONS.inquiries, id), { address });
+    } catch {
+      return normalise({ id, ...data, createdAt });
+    }
+  }
+  return normalise({ id, ...data, createdAt, ...(address ? { address } : {}) });
 }
 
 export type LeadPatch = Partial<{
@@ -248,6 +262,7 @@ export type LeadPatch = Partial<{
   email: string;
   service: InquiryService;
   city: string;
+  address: string;
   message: string;
   stage: LeadStage;
   followUpOn: string | null;
@@ -265,6 +280,7 @@ export async function updateLead(id: string, patch: LeadPatch): Promise<void> {
   if (patch.phone !== undefined) out.phone = patch.phone.trim() || NO_PHONE;
   if (patch.email !== undefined) out.email = patch.email.trim();
   if (patch.city !== undefined) out.city = patch.city.trim() || NOT_SPECIFIED;
+  if (patch.address !== undefined) out.address = patch.address.trim().slice(0, LEAD_ADDRESS_MAX_LENGTH);
   if (patch.message !== undefined) out.message = patch.message.trim();
   if (patch.stage !== undefined) out.stage = patch.stage;
   if (patch.followUpOn !== undefined) out.followUpOn = patch.followUpOn || null;

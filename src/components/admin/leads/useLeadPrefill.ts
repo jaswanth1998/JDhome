@@ -49,7 +49,8 @@ export function useLeadPrefill(): LeadPrefillState {
               clientName: client.name ?? "",
               clientEmail: client.email ?? "",
               clientPhone: client.phone ?? "",
-              clientAddress: client.address ?? "",
+              // The client's saved address wins; the lead's address fills a blank one.
+              clientAddress: client.address || lead.address || "",
             }
           : {
               leadId: lead.id,
@@ -58,7 +59,7 @@ export function useLeadPrefill(): LeadPrefillState {
               clientName: lead.name,
               clientEmail: lead.email,
               clientPhone: hasPhone(lead) ? lead.phone : "",
-              clientAddress: "",
+              clientAddress: lead.address ?? "",
             };
         if (!cancelled) setState({ status: "ready", prefill });
       } catch (e) {

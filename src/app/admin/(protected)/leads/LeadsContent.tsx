@@ -196,6 +196,7 @@ export default function LeadsContent() {
         leadIdLabel(l).toLowerCase().includes(q) ||
         l.email.toLowerCase().includes(q) ||
         l.city.toLowerCase().includes(q) ||
+        (l.address ?? "").toLowerCase().includes(q) ||
         l.message.toLowerCase().includes(q) ||
         l.phone.toLowerCase().includes(q) ||
         (qDigits.length >= 3 && l.phone.replace(/\D/g, "").includes(qDigits))

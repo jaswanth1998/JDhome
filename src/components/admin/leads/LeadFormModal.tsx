@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { INQUIRY_SERVICES, type InquiryService } from "@/lib/inquiries/schema";
 import {
+  LEAD_ADDRESS_MAX_LENGTH,
   LEAD_NOTE_MAX_LENGTH,
   LEAD_SOURCES,
   NO_PHONE,
@@ -30,6 +31,7 @@ type FormState = {
   service: InquiryService;
   source: LeadSource;
   city: string;
+  address: string;
   message: string;
   receivedAt: string;
   firstNote: string;
@@ -44,6 +46,7 @@ function initialState(lead: Lead | undefined, now: number): FormState {
     service: (INQUIRY_SERVICES.find((s) => s.value === lead?.service)?.value ?? "garage-repair") as InquiryService,
     source: lead?.source ?? "phone-call",
     city: lead && lead.city !== NOT_SPECIFIED ? lead.city : "",
+    address: lead?.address ?? "",
     message: lead?.message ?? "",
     receivedAt: toLocalInputValue(now),
     firstNote: "",
@@ -53,7 +56,7 @@ function initialState(lead: Lead | undefined, now: number): FormState {
 
 /**
  * "Add lead" (a call, text or walk-in typed in by hand) and "Edit details" (contact
- * fields, service, city, message of any lead). Validation matches the Clients modal:
+ * fields, service, city, address, message of any lead). Validation matches the Clients modal:
  * checked on save, first problem shown at the top.
  */
 export function LeadFormModal({
@@ -85,6 +88,7 @@ export function LeadFormModal({
     if (phone && !validPhone(phone)) return "That phone number does not look right.";
     if (email && !validEmail(email)) return "That email does not look right.";
     if (form.city.trim().length > 60) return "Keep the city under 60 characters.";
+    if (form.address.trim().length > LEAD_ADDRESS_MAX_LENGTH) return "Keep the address under 200 characters.";
     if (form.message.trim().length > MESSAGE_MAX) return "Keep “What they need” under 1,500 characters.";
     if (mode === "add") {
       if (!form.receivedAt || Number.isNaN(new Date(form.receivedAt).getTime())) return "Enter when the lead came in.";
@@ -107,6 +111,7 @@ export function LeadFormModal({
           service: form.service,
           source: form.source,
           city: form.city,
+          address: form.address,
           message: form.message,
           receivedAt: new Date(form.receivedAt),
           firstNote: form.firstNote,
@@ -120,6 +125,7 @@ export function LeadFormModal({
           email: form.email,
           service: form.service,
           city: form.city,
+          address: form.address,
           message: form.message,
         });
         onSaved(null);
@@ -247,6 +253,22 @@ export function LeadFormModal({
             value={form.city}
             onChange={(e) => set("city", e.target.value)}
           />
+        </div>
+        <div>
+          <label htmlFor="lead-address" className={labelClass}>
+            Address
+          </label>
+          <input
+            id="lead-address"
+            type="text"
+            className={inputClass}
+            placeholder="Street, city, postal code"
+            maxLength={LEAD_ADDRESS_MAX_LENGTH}
+            value={form.address}
+            onChange={(e) => set("address", e.target.value)}
+            autoComplete="off"
+          />
+          <p className="text-xs text-[var(--text-muted)] mt-1">Filled in automatically on invoices and estimates made from this lead.</p>
         </div>
         <div>
           <label htmlFor="lead-message" className={labelClass}>

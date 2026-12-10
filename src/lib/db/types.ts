@@ -219,6 +219,8 @@ export type Lead = {
   updatedAt?: string;
   /** 6-character lead code: lead L<code>, invoice I<code>, estimate E<code>. */
   leadRef?: string;
+  /** Job address typed in the admin panel; pre-fills invoices and estimates made from the lead. */
+  address?: string;
   // Leads added by hand only.
   source?: LeadSource;
   createdBy?: string;
