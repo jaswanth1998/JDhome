@@ -44,7 +44,10 @@ import {
 
 type OriginFilter = "all" | LeadOrigin;
 
-const ORIGIN_OPTIONS: { value: OriginFilter; label: string }[] = [
+/** Stages ticked when the Leads page opens: everything still in progress. */
+const DEFAULT_STAGES: LeadStage[] = ["new", "contacted", "quoted", "approved", "booked"];
+
+const ORIGIN_OPTIONS:{ value: OriginFilter; label: string }[] = [
   { value: "all", label: "All origins" },
   { value: "website", label: "Website" },
   { value: "garage", label: "Garage site" },
@@ -124,7 +127,8 @@ export default function LeadsContent() {
   const [now, setNow] = useState(0);
 
   // Stages shown; empty = all. Several can be picked at once (owner request 2026-12-09).
-  const [stages, setStages] = useState<LeadStage[]>([]);
+  // Opens on the open stages, without Done and Lost (owner request 2026-12-10).
+  const [stages, setStages] = useState<LeadStage[]>(DEFAULT_STAGES);
   const [search, setSearch] = useState("");
   const [origin, setOrigin] = useState<OriginFilter>("all");
   const [dueOnly, setDueOnly] = useState(false);
@@ -281,7 +285,7 @@ export default function LeadsContent() {
           active={onlyNew && !dueOnly}
           onClick={() => {
             setDueOnly(false);
-            setStages(onlyNew ? [] : ["new"]);
+            setStages(onlyNew ? DEFAULT_STAGES : ["new"]);
           }}
         />
         <SummaryFigure
