@@ -54,6 +54,7 @@ export const STAGE_STYLES: Record<LeadStage, { pill: string; dot: string }> = {
   quoted: { pill: "bg-violet-100 text-violet-800", dot: "bg-violet-500" },
   approved: { pill: "bg-emerald-100 text-emerald-800", dot: "bg-emerald-500" },
   booked: { pill: "bg-cyan-100 text-cyan-800", dot: "bg-cyan-600" },
+  "pending-payment": { pill: "bg-orange-100 text-orange-800", dot: "bg-orange-500" },
   done: { pill: "bg-green-100 text-green-800", dot: "bg-green-600" },
   lost: { pill: "bg-gray-100 text-gray-600", dot: "bg-gray-400" },
 };

@@ -75,7 +75,7 @@ service cloud.firestore {
 
     // Admin-owned lead fields (all optional; older documents have none of them).
     function validLeadAdminFields(d) {
-      return (!('stage' in d) || d.stage in ['new', 'contacted', 'quoted', 'approved', 'booked', 'done', 'lost'])
+      return (!('stage' in d) || d.stage in ['new', 'contacted', 'quoted', 'approved', 'booked', 'pending-payment', 'done', 'lost'])
         && (!('notes' in d) || (d.notes is list && d.notes.size() <= 50))
         && (!('followUpOn' in d) || d.followUpOn == null || (d.followUpOn is string && d.followUpOn.size() == 10))
         && (!('clientId' in d) || d.clientId == null || isShortString(d.clientId, 1, 100))

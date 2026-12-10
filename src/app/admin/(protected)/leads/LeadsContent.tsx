@@ -45,7 +45,7 @@ import {
 type OriginFilter = "all" | LeadOrigin;
 
 /** Stages ticked when the Leads page opens: everything still in progress. */
-const DEFAULT_STAGES: LeadStage[] = ["new", "contacted", "quoted", "approved", "booked"];
+const DEFAULT_STAGES: LeadStage[] = ["new", "contacted", "quoted", "approved", "booked", "pending-payment"];
 
 const ORIGIN_OPTIONS:{ value: OriginFilter; label: string }[] = [
   { value: "all", label: "All origins" },
@@ -204,7 +204,7 @@ export default function LeadsContent() {
   }, [leads, search, origin, dueOnly, today]);
 
   const counts = useMemo(() => {
-    const c: Record<"all" | LeadStage, number> = { all: narrowed.length, new: 0, contacted: 0, quoted: 0, approved: 0, booked: 0, done: 0, lost: 0 };
+    const c: Record<"all" | LeadStage, number> = { all: narrowed.length, new: 0, contacted: 0, quoted: 0, approved: 0, booked: 0, "pending-payment": 0, done: 0, lost: 0 };
     for (const l of narrowed) c[leadStage(l)] += 1;
     return c;
   }, [narrowed]);

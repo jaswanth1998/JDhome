@@ -27,7 +27,7 @@ Keep `firestore.rules`, `schema.ts`, and `submit.ts` in sync whenever a form fie
 
 ## Reading inquiries
 
-Use the admin panel's **Leads** page (`/admin/leads`): it lists every inquiry newest first, and you track progress there with the stage (New, Contacted, Quoted, Approved, Booked, Done, Lost), notes and a follow-up date. Do not change `status` by hand in the Firebase console: it belongs to the Telegram alert bot (`new` → `notified`; leads added by hand on the Leads page use `manual` so they are not alerted).
+Use the admin panel's **Leads** page (`/admin/leads`): it lists every inquiry newest first, and you track progress there with the stage (New, Contacted, Quoted, Approved, Booked, Pending payment, Done, Lost), notes and a follow-up date. Do not change `status` by hand in the Firebase console: it belongs to the Telegram alert bot (`new` → `notified`; leads added by hand on the Leads page use `manual` so they are not alerted).
 
 ## If submissions fail
 
