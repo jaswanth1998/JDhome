@@ -13,6 +13,7 @@ import {
   Car,
   Cctv,
   CheckCircle2,
+  DoorOpen,
   KeyRound,
   Lock,
   MessageSquare,
@@ -41,6 +42,7 @@ const serviceIcons: Record<InquiryChoice, LucideIcon> = {
   "garage-opener-install": Settings2,
   "security-cameras": Cctv,
   locksmith: KeyRound,
+  "doors-windows": DoorOpen,
   "car-lockout": Car,
   other: MessageSquare,
 };

@@ -25,6 +25,7 @@ const SITE = "https://www.jdhomeservices.ca";
 
 const SERVICE_PATHS = [
   "/services/locksmith/",
+  "/services/doors-and-windows/",
   "/services/car-lockout/",
   "/services/garage-door-repair-installation/",
   "/services/security-camera-installation/",

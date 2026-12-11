@@ -19,6 +19,7 @@ const detailLinkClass =
 const detailLinkText: Record<string, string> = {
   "security-camera-installation": "More about security camera installation",
   locksmith: "More about lock changes and rekeying",
+  "doors-and-windows": "More about door and window installation",
   "car-lockout": "More about 24/7 car lockout",
 };
 

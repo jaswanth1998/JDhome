@@ -24,17 +24,29 @@ export type InquiryServiceGroup = (typeof INQUIRY_SERVICES)[number]["group"];
  * above; a few are finer picks that are saved under one of them (`service`) with their
  * own label, so `firestore.rules` and the admin panel keep working unchanged.
  */
-const EXTRA_CHOICES = [
+const GARAGE_EXTRA_CHOICES = [
   { value: "garage-opener-install", label: "Garage door opener installation", service: "garage-install" },
 ] as const satisfies readonly { value: string; label: string; service: InquiryService }[];
 
+/** Doors and windows (owner request 2026-12-10) is saved as "other" with its own label, so the rules stay unchanged. */
+const HOME_EXTRA_CHOICES = [
+  { value: "doors-windows", label: "Doors and windows", service: "other" },
+] as const satisfies readonly { value: string; label: string; service: InquiryService }[];
+
+const asChoice = (s: (typeof INQUIRY_SERVICES)[number]) => ({ value: s.value, label: s.label, service: s.value });
+
 export const INQUIRY_CHOICES: readonly { value: InquiryChoice; label: string; service: InquiryService }[] = [
-  ...INQUIRY_SERVICES.slice(0, 2).map((s) => ({ value: s.value, label: s.label, service: s.value })),
-  ...EXTRA_CHOICES,
-  ...INQUIRY_SERVICES.slice(2).map((s) => ({ value: s.value, label: s.label, service: s.value })),
+  ...INQUIRY_SERVICES.slice(0, 2).map(asChoice),
+  ...GARAGE_EXTRA_CHOICES,
+  ...INQUIRY_SERVICES.slice(2, 4).map(asChoice),
+  ...HOME_EXTRA_CHOICES,
+  ...INQUIRY_SERVICES.slice(4).map(asChoice),
 ];
 
-export type InquiryChoice = InquiryService | (typeof EXTRA_CHOICES)[number]["value"];
+export type InquiryChoice =
+  | InquiryService
+  | (typeof GARAGE_EXTRA_CHOICES)[number]["value"]
+  | (typeof HOME_EXTRA_CHOICES)[number]["value"];
 
 // Digits plus common formatting, e.g. "(905) 555-0123" or "+1 905.555.0123".
 const phonePattern = /^[+\d\s\-().]{7,30}$/;

@@ -532,6 +532,104 @@ export const theme = {
         ],
       },
       {
+        id: "doors-and-windows",
+        tier: "addon",
+        name: "Doors & Windows",
+        shortName: "Doors & Windows",
+        shortDescription: "Entry, patio and interior doors and windows installed or replaced, plus fixes for doors and windows that stick, rattle or let in drafts.",
+        description: "We install and replace doors and windows for homes and rental properties across Durham Region: front, side and back entry doors, patio doors, interior doors and windows. We also fix the everyday problems, such as a door that sticks or will not latch, a window that is hard to open, and gaps that let cold air in. You get a clear quote before any work begins.",
+        icon: "DoorOpen",
+        image: "frontDoor",
+        features: [
+          "Front, side and back entry door installation and replacement",
+          "Patio door and interior door installation",
+          "Window installation and replacement",
+          "Adjustments for doors that stick, drag or will not latch",
+          "Weatherstripping and sealing for drafty doors and windows",
+          "Free quotes and a careful clean-up when the job is done",
+        ],
+        seo: {
+          title: "Door & Window Installation Oshawa | JD Home Services",
+          description:
+            "Entry, patio and interior doors and windows installed, replaced or adjusted in Oshawa and Durham Region. Open 7 days. Free quotes: (289) 991-3277.",
+          h1: "Door & Window Installation in Oshawa & Durham Region",
+        },
+        sections: [
+          {
+            heading: "Doors and windows for homes in Oshawa and Durham",
+            paragraphs: [
+              "From our base in Oshawa, we put in new doors and windows and look after the ones you already have. Some people call because a front door has warped or the paint is peeling off a tired back door. Others have a window that no longer opens properly, or simply want a fresh look for the house.",
+              "We start by looking at the opening itself, not only the door or window that sits in it. A frame that has shifted or a sill that has softened will cause trouble for anything new, so we tell you about it before we quote rather than after.",
+            ],
+          },
+          {
+            heading: "Entry, patio and interior doors",
+            paragraphs: [
+              "An entry door has to close firmly, latch on the first try and keep the weather out. When we hang a new one, we check that it sits square in the frame, swings freely, and seals evenly along the sides and the bottom.",
+              "Patio doors should glide without being forced, and interior doors should close quietly without rubbing the frame or the floor. If you want new handles or a deadbolt on the new door, our lock changes and rekeying service can take care of that during the same visit.",
+            ],
+            bullets: [
+              "Front, side and back entry doors",
+              "Sliding and hinged patio doors",
+              "Interior doors, including bedrooms, bathrooms and closets",
+              "Door adjustments for sticking, dragging or latching problems",
+            ],
+          },
+          {
+            heading: "Window installation and replacement",
+            paragraphs: [
+              "Old windows that fog up between the panes, rattle in the wind or will not stay open are common reasons to replace them. We remove the old unit, fit the new window level and square in the opening, and seal it inside and out so it closes snugly.",
+              "If only one or two windows are giving you trouble, tell us. Replacing just those is often possible, and we will be honest about whether a repair or an adjustment could do the job instead.",
+            ],
+          },
+          {
+            heading: "Drafts, sticking and other small fixes",
+            paragraphs: [
+              "Houses settle and seasons change, so doors and windows that once fit well can start to stick, drag or leave gaps. Many of these problems can be fixed with an adjustment, new weatherstripping or fresh sealant, without replacing anything.",
+              "When you call, describe what you notice: a door that rubs at the top, light showing under the door, a cold spot near a window, or a sash that is hard to slide. That helps us understand the job before the visit, and we will confirm a realistic arrival window during the call.",
+            ],
+          },
+          {
+            heading: "For landlords and rental properties",
+            paragraphs: [
+              "Between tenants is a good time to replace a damaged door, fix a window that will not lock or seal a drafty unit. Landlords often book this alongside rekeying and a garage door check, so one local team takes care of several jobs at the property.",
+            ],
+          },
+        ],
+        faqs: [
+          {
+            question: "What kinds of doors do you install?",
+            answer:
+              "We install and replace front, side and back entry doors, sliding and hinged patio doors, and interior doors for homes and rental properties. Tell us which door you want replaced and roughly what style you have in mind, and we will talk through the options and give you a free quote.",
+          },
+          {
+            question: "Do you replace windows?",
+            answer:
+              "Yes. We remove old windows, fit the new ones level and square, and seal them inside and out. You can replace every window in the house or only the ones giving you trouble, and we will tell you if an adjustment or repair would do the job instead.",
+          },
+          {
+            question: "My door sticks or will not latch. Can you fix it without replacing it?",
+            answer:
+              "Often, yes. A door that sticks, drags or will not latch is usually out of adjustment because the house has settled or the hinges have loosened. We check the hinges, the frame and the strike plate and adjust what is needed. If the door itself is warped or damaged, we explain the options before any work begins.",
+          },
+          {
+            question: "Can you help with drafty doors and windows?",
+            answer:
+              "Yes. Cold air usually gets in through worn weatherstripping, a gap under the door or old sealant around the frame. We find where the draft is coming from, replace the worn seals and reseal the frame where needed, so the door or window closes snugly again.",
+          },
+          {
+            question: "How much does door or window installation cost?",
+            answer:
+              "Every job is different, so we don't publish set prices. The cost depends on the type and size of the door or window, the condition of the opening, and how many you want done. We look at the job, explain what we found, and give you a free, no-obligation quote before any work begins.",
+          },
+          {
+            question: "Which areas do you cover for doors and windows?",
+            answer:
+              "We are based in Oshawa and install doors and windows throughout Durham Region, including Whitby, Ajax, Pickering, Courtice and Bowmanville. Our regular hours are every day, 10 AM to 7 PM. If you are further out, call us at (289) 991-3277 and we will confirm whether we can reach you.",
+          },
+        ],
+      },
+      {
         id: "car-lockout",
         tier: "addon",
         name: "Car Lockout",
