@@ -536,8 +536,8 @@ export const theme = {
         tier: "addon",
         name: "Doors & Windows",
         shortName: "Doors & Windows",
-        shortDescription: "Entry, patio and interior doors and windows installed or replaced, plus fixes for doors and windows that stick, rattle or let in drafts.",
-        description: "We install and replace doors and windows for homes and rental properties across Durham Region: front, side and back entry doors, patio doors, interior doors and windows. We also fix the everyday problems, such as a door that sticks or will not latch, a window that is hard to open, and gaps that let cold air in. You get a clear quote before any work begins.",
+        shortDescription: "Entry, patio and interior doors and windows installed or replaced, plus caulking, capping and fixes for doors and windows that stick or let in drafts.",
+        description: "We install and replace doors and windows for homes and rental properties across Durham Region: front, side and back entry doors, patio doors, interior doors and windows. We also fix the everyday problems, such as a door that sticks or will not latch, a window that is hard to open, and gaps that let cold air in. We also caulk around door and window frames and install aluminum capping over worn exterior trim. You get a clear quote before any work begins.",
         icon: "DoorOpen",
         image: "frontDoor",
         features: [
@@ -546,6 +546,8 @@ export const theme = {
           "Window installation and replacement",
           "Adjustments for doors that stick, drag or will not latch",
           "Weatherstripping and sealing for drafty doors and windows",
+          "Caulking around door and window frames, inside and out",
+          "Aluminum capping for exterior door and window trim",
           "Free quotes and a careful clean-up when the job is done",
         ],
         seo: {
@@ -590,6 +592,18 @@ export const theme = {
             ],
           },
           {
+            heading: "Caulking and capping for doors and windows",
+            paragraphs: [
+              "Caulking seals the joint between a door or window frame and the wall around it. Over time it can dry out, crack or pull away, which lets in drafts and water. We remove the old caulking, clean the joint and apply a fresh, even bead inside and out.",
+              "Capping covers the exterior wood trim around a door or window with formed aluminum, so the wood underneath is protected from rain and sun and does not need painting. We can cap the trim when we install a new door or window, or add it to the ones you already have.",
+            ],
+            bullets: [
+              "Removing old, cracked caulking and resealing the frame",
+              "Exterior and interior caulking around doors and windows",
+              "Aluminum capping over exterior door and window trim",
+            ],
+          },
+          {
             heading: "For landlords and rental properties",
             paragraphs: [
               "Between tenants is a good time to replace a damaged door, fix a window that will not lock or seal a drafty unit. Landlords often book this alongside rekeying and a garage door check, so one local team takes care of several jobs at the property.",
@@ -616,6 +630,11 @@ export const theme = {
             question: "Can you help with drafty doors and windows?",
             answer:
               "Yes. Cold air usually gets in through worn weatherstripping, a gap under the door or old sealant around the frame. We find where the draft is coming from, replace the worn seals and reseal the frame where needed, so the door or window closes snugly again.",
+          },
+          {
+            question: "Do you do caulking and capping on their own?",
+            answer:
+              "Yes. You do not need a new door or window to book caulking or capping. We can reseal the frames on your existing doors and windows and cap worn exterior trim, or do both as part of a new installation. Tell us how many doors and windows you have in mind and we will give you a free quote.",
           },
           {
             question: "How much does door or window installation cost?",

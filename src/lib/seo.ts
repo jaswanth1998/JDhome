@@ -12,8 +12,11 @@ export const SITE_CONTENT_UPDATED = "2026-09-28";
 
 /** Date of the October 2026 service, sub-service and city page rewrite. */
 const SEO_REWRITE_UPDATED = "2026-10-07";
-/** The doors and windows service was added (owner request 2026-12-10); home and /services/ list it too. */
-const DOORS_WINDOWS_ADDED = "2026-12-10";
+/**
+ * The doors and windows service was added on 2026-12-10, and caulking and capping were added to it
+ * on 2026-12-11 (owner requests); home and /services/ list it too.
+ */
+const DOORS_WINDOWS_UPDATED = "2026-12-11";
 
 /** Canonical site origin, without a trailing slash. */
 export const SITE_URL = theme.seo.siteUrl;
@@ -134,14 +137,14 @@ export const coreCities: readonly ServiceCity[] = theme.serviceCities.filter(
 
 /** Every indexable public route, in sitemap order. */
 export const SITE_ROUTES: readonly SiteRoute[] = [
-  { path: "/", changeFrequency: "weekly", priority: 1.0, updated: DOORS_WINDOWS_ADDED },
-  { path: "/services/", changeFrequency: "monthly", priority: 0.9, updated: DOORS_WINDOWS_ADDED },
+  { path: "/", changeFrequency: "weekly", priority: 1.0, updated: DOORS_WINDOWS_UPDATED },
+  { path: "/services/", changeFrequency: "monthly", priority: 0.9, updated: DOORS_WINDOWS_UPDATED },
   ...theme.services.categories.map(
     (service): SiteRoute => ({
       path: `/services/${service.id}/`,
       changeFrequency: "monthly",
       priority: 0.9,
-      updated: service.id === "doors-and-windows" ? DOORS_WINDOWS_ADDED : SEO_REWRITE_UPDATED,
+      updated: service.id === "doors-and-windows" ? DOORS_WINDOWS_UPDATED : SEO_REWRITE_UPDATED,
     })
   ),
   ...GARAGE_SUB_SERVICES.map(
