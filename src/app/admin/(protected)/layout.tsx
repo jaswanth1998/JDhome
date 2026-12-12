@@ -12,6 +12,7 @@ import {
   Settings,
   Loader2,
   Inbox,
+  ListChecks,
   Menu,
   X,
 } from "lucide-react";
@@ -20,6 +21,7 @@ import { LogoutButton } from "@/components/admin/LogoutButton";
 
 const navItems = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/todo", label: "To-do", icon: ListChecks },
   { href: "/admin/leads", label: "Leads", icon: Inbox },
   { href: "/admin/invoices", label: "Invoices", icon: FileText },
   { href: "/admin/estimates", label: "Estimates", icon: FileCheck },

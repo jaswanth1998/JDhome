@@ -154,6 +154,7 @@ Everything server-side lives in one Firebase project, `jd-home-services-prod`, o
 | `estimates/{id}` | Same pattern as invoices, with `valid_until`, `accepted_at`, `declined_at`. |
 | `serviceItems/{id}` | Catalogue of line items (`name`, `description`, `default_rate`, `category`, `is_active`). |
 | `settings/document` | Editable PDF copy (company details, terms, payment options) — `src/lib/pdf/settings.ts`. |
+| `settings/todo` | The admin To-do list (`/admin/todo`): `{ version, weekOf, items: { [id]: task }, updatedAt }` — see **To-do** below. |
 | `counters/invoices`, `counters/estimates` | `{ "YYYYMM": lastSeq }` behind `INV-`/`EST-YYYYMM-NNN` numbering. |
 | `shared/{public_token}` | Public share-link copy of one invoice/estimate (client name/address/signature, totals, items, settings snapshot). Anyone may GET it while `share_enabled`; LIST is never allowed, so the unguessable token is the credential. Client email/phone are never included. |
 | `inquiries/{id}` | Leads: website quote requests (public create) plus leads added by hand in `/admin/leads` (`status: "manual"`). **camelCase** fields, unlike the rest. The n8n lead bot owns `status`/`notifiedAt`/`telegramMessageId`; admins own `stage`, `notes`, `followUpOn`, `clientId`, `updatedAt`. See **Leads** below. |
@@ -174,6 +175,10 @@ Auth is fully client-side (required by `output: "export"`): `src/lib/firebase/cl
 - Local development against the emulators: `npm run emulators` (Auth 9099, Firestore 8080, UI 4000; the global `firebase` CLI needs Java 21, so on a Java 17 machine use `npx firebase-tools@13 emulators:start --only auth,firestore --project jd-home-services-prod`) plus `npm run dev:emulator` (sets `NEXT_PUBLIC_FIREBASE_EMULATOR=1`). `.claude/launch.json` has `jdhome-dev-emulator`. Emulator data is discarded on exit; seed it with the import script below.
 - `node scripts/migrate/import-firestore.mjs <export-dir> [--prod] [--verify-only]` — idempotent REST importer/verifier for the Supabase export (counts, totals and signature hashes). Production auth comes from `FIREBASE_ACCESS_TOKEN` or `gcloud auth print-access-token`; in emulator mode it also creates the admin users and writes their test passwords to `<export-dir>/emulator-admins.local.json`.
 - Backups: Spark has no scheduled Firestore backups. Export JSON before risky changes (the Firebase console can export, or extend the migrate script); the Supabase snapshot above is the pre-migration baseline.
+
+### To-do (`/admin/todo`)
+
+This week's task list for the owner, Jay and Claude (owner request 2026-12-12), second in the admin nav. One document, `settings/todo` (the existing `settings` rule covers it, so `firestore.rules` did not change). Data layer: `src/lib/db/todo.ts`; default tasks word for word from the lead-leak report in `src/lib/db/todoSeed.ts` (bump `TODO_SEED_VERSION` when adding tasks: opening the page adds only missing seed ids and never resets done/note). `items` is a map keyed by task id and every change is a field-level `updateDoc` on `items.<id>.<field>`, so two admins ticking different tasks never overwrite each other; the page listens with `onSnapshot`. Seeded tasks cannot be deleted, custom ones can. A "Needs" entry that is a task id (e.g. `b1`) shows that task's short label and turns green once it is done. The dashboard card reads the same document.
 
 ### Leads (`/admin/leads`)
 
