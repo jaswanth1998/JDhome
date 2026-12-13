@@ -457,8 +457,8 @@ export default function LeadsContent() {
         </div>
       ) : (
         <>
-          {/* Desktop table */}
-          <div className="hidden lg:block bg-white rounded-lg border border-[var(--border-light)] overflow-hidden">
+          {/* Desktop table (xl and up, where all seven columns fit side by side) */}
+          <div className="hidden xl:block bg-white rounded-lg border border-[var(--border-light)] overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-[var(--border-light)] bg-[var(--neutral-lightest-gray)]">
@@ -469,7 +469,7 @@ export default function LeadsContent() {
                       <th
                         key={key}
                         aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
-                        className={`px-4 py-3 font-semibold text-xs uppercase tracking-wider ${
+                        className={`px-3 py-3 font-semibold text-xs uppercase tracking-wider whitespace-nowrap ${
                           i === COLUMNS.length - 1 ? "text-right" : "text-left"
                         }`}
                       >
@@ -496,15 +496,15 @@ export default function LeadsContent() {
                     onClick={() => open(lead)}
                     className="border-b border-[var(--border-light)] last:border-b-0 hover:bg-[var(--neutral-lightest-gray)] cursor-pointer transition-colors align-top"
                   >
-                    <td className="px-4 py-3 max-w-[220px]">
-                      <p className="font-semibold text-[var(--text-primary)] truncate">{lead.name}</p>
-                      <p className="text-xs text-[var(--text-muted)] truncate">
+                    <td className="px-3 py-3 min-w-36">
+                      <p className="font-semibold text-[var(--text-primary)] break-words">{lead.name}</p>
+                      <p className="text-xs text-[var(--text-muted)] break-words">
                         {lead.leadRef && <span className="font-mono">{leadIdLabel(lead)} · </span>}
                         {hasPhone(lead) ? lead.phone : lead.email}
                         {hasCity(lead) && ` · ${lead.city}`}
                       </p>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <LeadFoundViaSelect
                         value={lead.foundVia}
                         saving={savingId === lead.id}
@@ -512,27 +512,27 @@ export default function LeadsContent() {
                         label={`Source for ${lead.name}`}
                       />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3 min-w-32">
                       <p className="text-[var(--text-secondary)]">{displayService(lead)}</p>
                       <div className="flex flex-wrap gap-1 mt-1">
                         <OriginTag lead={lead} />
                         <AdTag lead={lead} />
                       </div>
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <time dateTime={lead.createdAt ?? undefined} title={formatDateTime(lead.createdAt)} className="text-[var(--text-secondary)]">
+                    <td className="px-3 py-3 min-w-24">
+                      <time dateTime={lead.createdAt ?? undefined} title={formatDateTime(lead.createdAt)} className="text-[var(--text-secondary)] whitespace-nowrap">
                         {timeAgo(lead.createdAt, now)}
                       </time>
                       {lead.createdAt && <p className="text-xs text-[var(--text-muted)]">{formatDateTime(lead.createdAt)}</p>}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3 min-w-24">
                       {lead.followUpOn ? (
-                        <FollowUpChip lead={lead} today={today} now={now} />
+                        <FollowUpChip lead={lead} today={today} now={now} wrap />
                       ) : (
                         <span className="text-[var(--text-muted)]">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <LeadStageSelect
                         stage={leadStage(lead)}
                         saving={savingId === lead.id}
@@ -540,9 +540,9 @@ export default function LeadsContent() {
                         label={`Stage for ${lead.name}`}
                       />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <div className="flex justify-end">
-                        <ContactButtons lead={lead} />
+                        <ContactButtons lead={lead} className="flex-wrap justify-end max-w-20" />
                       </div>
                     </td>
                   </tr>
@@ -552,7 +552,7 @@ export default function LeadsContent() {
           </div>
 
           {/* Phone / tablet cards */}
-          <ul className="lg:hidden space-y-2">
+          <ul className="xl:hidden space-y-2">
             {visible.map((lead) => (
               <li
                 key={lead.id}

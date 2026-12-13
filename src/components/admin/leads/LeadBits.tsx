@@ -39,7 +39,18 @@ export function AdTag({ lead }: { lead: Lead }) {
   );
 }
 
-export function FollowUpChip({ lead, today, now }: { lead: Lead; today: string; now: number }) {
+export function FollowUpChip({
+  lead,
+  today,
+  now,
+  wrap = false,
+}: {
+  lead: Lead;
+  today: string;
+  now: number;
+  /** Let the text break onto two lines (narrow table column). */
+  wrap?: boolean;
+}) {
   const state = followUpState(lead, today);
   if (!state || !lead.followUpOn) return null;
   const day = formatDay(lead.followUpOn, now);
@@ -50,8 +61,8 @@ export function FollowUpChip({ lead, today, now }: { lead: Lead; today: string; 
     closed: { cls: "bg-[var(--neutral-light-gray)] text-[var(--text-muted)]", text: `Follow-up ${day}` },
   }[state];
   return (
-    <span className={`${tagBase} ${config.cls}`}>
-      <CalendarClock className="w-3 h-3" />
+    <span className={`${wrap ? tagBase.replace("whitespace-nowrap", "whitespace-normal") : tagBase} ${config.cls}`}>
+      <CalendarClock className="w-3 h-3 shrink-0" />
       {config.text}
     </span>
   );
@@ -61,11 +72,11 @@ const iconBtn =
   "inline-flex items-center justify-center w-11 h-11 lg:w-9 lg:h-9 rounded-lg border border-[var(--border-light)] bg-white text-[var(--text-secondary)] hover:text-[var(--accent-teal)] hover:border-[var(--accent-teal)] active:bg-[var(--neutral-light-gray)] transition-colors";
 
 /** Tap-to-call / text / email; renders only what the lead has. */
-export function ContactButtons({ lead }: { lead: Lead }) {
+export function ContactButtons({ lead, className = "" }: { lead: Lead; className?: string }) {
   const phone = hasPhone(lead) ? phoneHref(lead.phone) : null;
   const stop = (e: React.MouseEvent) => e.stopPropagation();
   return (
-    <div className="flex items-center gap-1.5">
+    <div className={`flex items-center gap-1.5 ${className}`}>
       {phone && (
         <>
           <a href={`tel:${phone}`} onClick={stop} className={iconBtn} aria-label={`Call ${lead.name}`} title="Call">
