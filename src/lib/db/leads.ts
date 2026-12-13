@@ -32,7 +32,7 @@ import {
 import { getFirebaseAuth } from "@/lib/firebase/client";
 import { INQUIRY_SERVICES, type InquiryService } from "@/lib/inquiries/schema";
 import { COLLECTIONS, clean, db, getAll, newId, nowIso } from "./core";
-import type { Lead, LeadNote, LeadSource, LeadStage } from "./types";
+import type { Lead, LeadFoundVia, LeadNote, LeadSource, LeadStage } from "./types";
 
 export const LEAD_STAGES: { value: LeadStage; label: string }[] = [
   { value: "new", label: "New" },
@@ -54,6 +54,16 @@ export const LEAD_SOURCES: { value: LeadSource; label: string }[] = [
   { value: "referral", label: "Referral" },
   { value: "walk-in", label: "Walk-in" },
   { value: "other", label: "Other" },
+];
+
+/** "Source" dropdown on the Leads page (owner's list, 2026-12-13). */
+export const LEAD_FOUND_VIA: { value: LeadFoundVia; label: string }[] = [
+  { value: "wom", label: "WOM" },
+  { value: "nextdoor", label: "Nextdoor" },
+  { value: "garage-door-pro", label: "Garage Door Pro" },
+  { value: "website", label: "Website" },
+  { value: "facebook-marketplace", label: "Facebook Marketplace" },
+  { value: "returning-customer", label: "Returning customer" },
 ];
 
 export const LEAD_NOTE_MAX_LENGTH = 1000;
@@ -268,6 +278,7 @@ export type LeadPatch = Partial<{
   followUpOn: string | null;
   clientId: string | null;
   source: LeadSource;
+  foundVia: LeadFoundVia;
 }>;
 
 /**
@@ -286,6 +297,7 @@ export async function updateLead(id: string, patch: LeadPatch): Promise<void> {
   if (patch.followUpOn !== undefined) out.followUpOn = patch.followUpOn || null;
   if (patch.clientId !== undefined) out.clientId = patch.clientId || null;
   if (patch.source !== undefined) out.source = patch.source;
+  if (patch.foundVia !== undefined) out.foundVia = patch.foundVia;
   if (patch.service !== undefined) {
     out.service = patch.service;
     // Keep the garage-site prefix so the lead's origin does not change.

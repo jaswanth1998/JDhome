@@ -174,6 +174,15 @@ export type LeadSource =
   | "walk-in"
   | "other";
 
+/** Where the customer heard of us; set by the owner on the Leads page (owner request 2026-12-13). */
+export type LeadFoundVia =
+  | "wom"
+  | "nextdoor"
+  | "garage-door-pro"
+  | "website"
+  | "facebook-marketplace"
+  | "returning-customer";
+
 export type LeadNote = { at: string; text: string };
 
 export type LeadAttribution = {
@@ -221,6 +230,8 @@ export type Lead = {
   leadRef?: string;
   /** Job address typed in the admin panel; pre-fills invoices and estimates made from the lead. */
   address?: string;
+  /** "Source" column on the Leads page; any lead, unset until the owner picks one. */
+  foundVia?: LeadFoundVia;
   // Leads added by hand only.
   source?: LeadSource;
   createdBy?: string;

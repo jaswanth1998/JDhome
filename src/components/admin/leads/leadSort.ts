@@ -3,10 +3,10 @@
  * empty (no follow-up date, no city, email-only lead...); empty values always go last,
  * whichever direction is chosen.
  */
-import { LEAD_STAGES, leadStage, type Lead } from "@/lib/db";
+import { LEAD_FOUND_VIA, LEAD_STAGES, leadStage, type Lead } from "@/lib/db";
 import { displayService, hasCity, hasPhone, originLabel } from "./leadDisplay";
 
-export type LeadSortKey = "received" | "name" | "service" | "origin" | "city" | "followUp" | "stage" | "contact";
+export type LeadSortKey = "received" | "name" | "source" | "service" | "origin" | "city" | "followUp" | "stage" | "contact";
 export type SortDir = "asc" | "desc";
 export type LeadSort = { key: LeadSortKey; dir: SortDir };
 
@@ -16,6 +16,7 @@ export const DEFAULT_LEAD_SORT: LeadSort = { key: "received", dir: "desc" };
 export const LEAD_SORT_OPTIONS: { value: LeadSortKey; label: string }[] = [
   { value: "received", label: "Received" },
   { value: "name", label: "Name" },
+  { value: "source", label: "Source" },
   { value: "service", label: "Service" },
   { value: "origin", label: "Where from" },
   { value: "city", label: "City" },
@@ -45,6 +46,8 @@ function sortValue(lead: Lead, key: LeadSortKey): string | number | null {
     }
     case "name":
       return lead.name.trim() || null;
+    case "source":
+      return LEAD_FOUND_VIA.find((s) => s.value === lead.foundVia)?.label ?? null;
     case "service":
       return displayService(lead);
     case "origin":

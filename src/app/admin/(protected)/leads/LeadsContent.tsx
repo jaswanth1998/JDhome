@@ -12,6 +12,7 @@ import {
   listLeads,
   updateLead,
   type Lead,
+  type LeadFoundVia,
   type LeadStage,
 } from "@/lib/db";
 import {
@@ -21,6 +22,7 @@ import {
   LEAD_SORT_OPTIONS,
   FollowUpChip,
   LeadFormModal,
+  LeadFoundViaSelect,
   LeadStageSelect,
   OriginTag,
   Toast,
@@ -57,6 +59,7 @@ const ORIGIN_OPTIONS:{ value: OriginFilter; label: string }[] = [
 /** Desktop table columns; each header sorts by its own value. */
 const COLUMNS: { label: string; key: LeadSortKey }[] = [
   { label: "Lead", key: "name" },
+  { label: "Source", key: "source" },
   { label: "Service", key: "service" },
   { label: "Received", key: "received" },
   { label: "Follow-up", key: "followUp" },
@@ -246,6 +249,22 @@ export default function LeadsContent() {
     } catch {
       setLeads((rows) => rows.map((r) => (r.id === lead.id ? { ...r, stage: previous } : r)));
       show("error", "Could not save the stage. Check your connection and try again.");
+    } finally {
+      setSavingId(null);
+    }
+  }
+
+  /** "Source" column (owner request 2026-12-13). */
+  async function changeFoundVia(lead: Lead, foundVia: LeadFoundVia) {
+    const previous = lead.foundVia;
+    setSavingId(lead.id);
+    setLeads((rows) => rows.map((r) => (r.id === lead.id ? { ...r, foundVia } : r)));
+    try {
+      await updateLead(lead.id, { foundVia });
+      show("success", `${lead.name}: source saved`);
+    } catch {
+      setLeads((rows) => rows.map((r) => (r.id === lead.id ? { ...r, foundVia: previous } : r)));
+      show("error", "Could not save the source. Check your connection and try again.");
     } finally {
       setSavingId(null);
     }
@@ -486,6 +505,14 @@ export default function LeadsContent() {
                       </p>
                     </td>
                     <td className="px-4 py-3">
+                      <LeadFoundViaSelect
+                        value={lead.foundVia}
+                        saving={savingId === lead.id}
+                        onChange={(v) => changeFoundVia(lead, v)}
+                        label={`Source for ${lead.name}`}
+                      />
+                    </td>
+                    <td className="px-4 py-3">
                       <p className="text-[var(--text-secondary)]">{displayService(lead)}</p>
                       <div className="flex flex-wrap gap-1 mt-1">
                         <OriginTag lead={lead} />
@@ -546,6 +573,12 @@ export default function LeadsContent() {
                   />
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                  <LeadFoundViaSelect
+                    value={lead.foundVia}
+                    saving={savingId === lead.id}
+                    onChange={(v) => changeFoundVia(lead, v)}
+                    label={`Source for ${lead.name}`}
+                  />
                   <OriginTag lead={lead} />
                   <AdTag lead={lead} />
                   {hasCity(lead) && (
