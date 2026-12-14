@@ -18,7 +18,7 @@ export function RichText({ text }: { text: string }) {
     assertInternalHref(href);
     if (start > last) parts.push(text.slice(last, start));
     parts.push(
-      <Link key={`${href}-${start}`} href={href} className={inlineLinkClass}>
+      <Link key={`link-${start}`} href={href} className={inlineLinkClass}>
         {label}
       </Link>
     );
