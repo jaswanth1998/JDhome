@@ -111,6 +111,7 @@ const EXCLUDED_DIRS = [
   /^admin(\/|$)/,
   /^share(\/|$)/,
   /^lp(\/|$)/, // Google Ads landing pages: noindex on purpose, kept out of the sitemap
+  /^reviews(\/|$)/, // forwarding page for printed cards (QR): noindex on purpose, not in the sitemap
   /^_not-found(\/|$)/,
 ];
 
@@ -882,6 +883,7 @@ async function main() {
     if (gtmId) {
       // next/script inlines the loader, which builds the gtm.js URL at runtime, so check the host and the ID separately.
       for (const [file, html] of htmlText) {
+        if (rel(file) === "out/reviews/index.html") continue; // raw forwarding page: no tracking on purpose
         if (!html.includes("googletagmanager.com/gtm.js") || !html.includes(gtmId)) fails.push(`${rel(file)} lacks the GTM loader for ${gtmId}`);
         if (!html.includes(`googletagmanager.com/ns.html?id=${gtmId}`)) fails.push(`${rel(file)} lacks the GTM noscript iframe`);
       }

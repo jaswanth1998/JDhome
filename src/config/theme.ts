@@ -183,7 +183,7 @@ export const theme = {
       rating: 5.0,
       count: 24,
       asOf: "2026-10-13",
-      url: "https://www.google.com/maps?cid=2609295801497916011",
+      url: "https://www.google.com/maps?cid=2609295801497916011", // public/reviews/index.html forwards to this same link (QR on printed cards): keep in step
     },
 
     responseTime: {

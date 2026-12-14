@@ -72,6 +72,7 @@ src/app/
       page.tsx                    # Service-area hub (/service-areas/, all 14 cities)
       [city]/page.tsx             # Core city pages (/service-areas/{oshawa|whitby|ajax|pickering|courtice|bowmanville}/)
   share/                          # Public invoice/estimate share links (noindex)
+  (public/reviews/index.html)     # /reviews/: raw static forwarder to the Google reviews, noindex, not in sitemap. Printed business-card QR codes point here: never remove or rename it; change the destination in that file (3 places) and theme.contact.googleReviews.url
   admin/                          # Admin panel (URLs: /admin/*)
     layout.tsx                    # Wraps with AuthProvider
     login/page.tsx                # Login page (no route guard)
