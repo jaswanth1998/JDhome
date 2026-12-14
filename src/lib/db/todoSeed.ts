@@ -1,9 +1,11 @@
 /**
  * Default tasks for the admin To-do page (`/admin/todo`, stored in `settings/todo`).
  *
- * Copied word for word from the lead-leak report's TODO-THIS-WEEK.md (week of
- * 14 Dec 2026): 4 groups, 19 tasks, ids a1…d5. Do not reword them here; the owner
- * reads the same text in the report.
+ * Groups a to d are copied word for word from the lead-leak report's
+ * TODO-THIS-WEEK.md (week of 14 Dec 2026): 4 groups, 19 tasks, ids a1…d5. Do not
+ * reword them here; the owner reads the same text in the report.
+ * Groups e and f (Telegram control, social media in the admin) were added
+ * 2026-12-13 at the owner's request: now 6 groups, 29 tasks, ids e1…e5, f1…f5.
  *
  * Bump TODO_SEED_VERSION when tasks are ADDED. Opening the page adds only the ids
  * the stored document is missing; existing tasks (done, note) are never reset.
@@ -12,7 +14,7 @@
 export const TODO_PEOPLE = ["Jaswanth", "Jay", "Claude"] as const;
 export type TodoPerson = (typeof TODO_PEOPLE)[number];
 
-export type TodoGroupId = "a" | "b" | "c" | "d";
+export type TodoGroupId = "a" | "b" | "c" | "d" | "e" | "f";
 
 export type TodoGroup = {
   id: TodoGroupId;
@@ -32,7 +34,7 @@ export type TodoSeedTask = {
   needs: string;
 };
 
-export const TODO_SEED_VERSION = 1;
+export const TODO_SEED_VERSION = 2;
 /** Monday of the week the list is for (YYYY-MM-DD). */
 export const TODO_WEEK_OF = "2026-12-14";
 
@@ -41,6 +43,12 @@ export const TODO_GROUPS: TodoGroup[] = [
   { id: "b", title: "Prices, photos and a real person" },
   { id: "c", title: "Be found on Google (the biggest leak)" },
   { id: "d", title: "See the visitors and the calls" },
+  {
+    id: "e",
+    title: "Run the digital media from Telegram",
+    note: "One small step a day, not all at once. Website changes and images already work.",
+  },
+  { id: "f", title: "Social media in the admin page", note: "Upkeep and one dashboard, built step by step" },
 ];
 
 const SHIP_IT = "\"ship it\"";
@@ -224,6 +232,98 @@ export const TODO_SEED: TodoSeedTask[] = [
     why: "Five real answers beat every guess in the report.",
     needs: "Nothing",
   },
+  // E. Run the digital media from Telegram
+  {
+    id: "e1",
+    group: "e",
+    order: 1,
+    title: "Ask the Telegram bot for the numbers: visitors, calls and leads this week",
+    who: ["Claude"],
+    why: "You get the week's numbers in one message, without opening Google Analytics.",
+    needs: "Nothing",
+  },
+  {
+    id: "e2",
+    group: "e",
+    order: 2,
+    title: "Search leads from Telegram: \"leads this week\" or \"find lead\" with a name or phone number",
+    who: ["Claude"],
+    why: "You and Jay can look up a customer from the phone in seconds.",
+    needs: "Your yes to a read-only key for the leads",
+  },
+  {
+    id: "e3",
+    group: "e",
+    order: 3,
+    title: "Instagram and Facebook posts from Telegram: the bot drafts the picture and caption, you reply \"post it\"",
+    who: ["Claude", "Jaswanth"],
+    why: "Posting takes one message. Nothing goes out without your \"post it\".",
+    needs: "You connect the JD Home Instagram and Facebook once",
+  },
+  {
+    id: "e4",
+    group: "e",
+    order: 4,
+    title: "Emails from Telegram: the bot drafts the email to a lead or customer, you reply \"send it\"",
+    who: ["Claude", "Jaswanth"],
+    why: "Follow-ups and quotes go out the same day. Nothing is sent without your \"send it\".",
+    needs: "You choose the sending email address and connect it once",
+  },
+  {
+    id: "e5",
+    group: "e",
+    order: 5,
+    title: "One \"help\" message in Telegram that lists everything the bot can do",
+    who: ["Claude"],
+    why: "You and your client do not have to remember the commands.",
+    needs: "e1",
+  },
+  // F. Social media in the admin page
+  {
+    id: "f1",
+    group: "f",
+    order: 1,
+    title: "New \"Social\" page in the admin: followers, posts and reach for Instagram and Facebook",
+    who: ["Claude"],
+    why: "One place to see if the social media is growing.",
+    needs: "e3",
+  },
+  {
+    id: "f2",
+    group: "f",
+    order: 2,
+    title: "Post calendar on the Social page: what is planned, what is waiting for your yes, what is posted",
+    who: ["Claude"],
+    why: "You see the whole month at a glance and nothing is posted twice.",
+    needs: "f1",
+  },
+  {
+    id: "f3",
+    group: "f",
+    order: 3,
+    title: "Approve or reject a drafted post from the admin page",
+    who: ["Claude", "Jaswanth"],
+    why: "Same yes or no as in Telegram, from the computer.",
+    needs: "f2",
+  },
+  {
+    id: "f4",
+    group: "f",
+    order: 4,
+    title: "Google reviews and Google profile numbers on the Social page",
+    who: ["Claude"],
+    why: "Reviews bring more calls than posts. New reviews should not sit unanswered.",
+    needs: "f1",
+  },
+  {
+    id: "f5",
+    group: "f",
+    order: 5,
+    title: "Weekly upkeep list on the Social page: comments, messages and reviews waiting for an answer",
+    who: ["Claude", "Jay"],
+    why: "Upkeep becomes a short list to tick, not something to remember.",
+    needs: "f1",
+  },
 ];
 
 /**
@@ -250,4 +350,8 @@ export const TODO_SHORT_TITLES: Record<string, string> = {
   d3: "Clean the counting",
   d4: "Log every call",
   d5: "Call 5 customers",
+  e1: "Weekly numbers",
+  e3: "Social posts",
+  f1: "Social page",
+  f2: "Post calendar",
 };

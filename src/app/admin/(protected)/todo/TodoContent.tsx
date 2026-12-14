@@ -173,7 +173,7 @@ export default function TodoContent() {
   if (loadError && !todo) {
     return (
       <div className="max-w-2xl mx-auto">
-        <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-4">This week</h1>
+        <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-4">To-do</h1>
         <p className="flex items-start gap-2 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-4 py-3" role="alert">
           <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
           <span>Could not read the to-do list. {loadError}</span>
@@ -187,8 +187,8 @@ export default function TodoContent() {
       {/* Header + progress */}
       <div className="bg-white rounded-xl border border-[var(--border-light)] p-4 sm:p-5 mb-4">
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
-          <h1 className="text-2xl font-bold text-[var(--text-primary)]">This week</h1>
-          {todo?.weekOf && <span className="text-sm text-[var(--text-muted)]">Week of {formatDay(todo.weekOf)}</span>}
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">To-do</h1>
+          {todo?.weekOf && <span className="text-sm text-[var(--text-muted)]">Groups A to D: week of {formatDay(todo.weekOf)}</span>}
         </div>
         <div
           className="mt-3 h-3 rounded-full bg-[var(--neutral-light-gray)] overflow-hidden"
