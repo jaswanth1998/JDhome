@@ -39,6 +39,8 @@ export const COLLECTIONS = {
   shared: "shared",
   /** Website quote requests + leads added by hand (camelCase fields, see ./leads.ts). */
   inquiries: "inquiries",
+  /** Photos attached to lead notes, one JPEG data URL per doc (see ./leads.ts). */
+  leadImages: "leadImages",
 } as const;
 
 export const SETTINGS_DOC_ID = "document";

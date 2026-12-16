@@ -9,6 +9,7 @@ import {
   Bell,
   ClipboardList,
   FileText,
+  ImagePlus,
   Loader2,
   Mail,
   MessageSquare,
@@ -17,10 +18,12 @@ import {
   RefreshCw,
   StickyNote,
   Trash2,
+  X,
   UserPlus,
   UserRoundCheck,
 } from "lucide-react";
 import {
+  LEAD_NOTE_IMAGES_MAX,
   LEAD_NOTE_MAX_LENGTH,
   LEAD_NOTES_MAX,
   NOT_SPECIFIED,
@@ -47,7 +50,9 @@ import {
   FollowUpChip,
   LeadFormModal,
   LeadStageSelect,
+  NotePhotos,
   OriginTag,
+  PhotoViewer,
   Toast,
   botStatusText,
   displayService,
@@ -58,6 +63,7 @@ import {
   originLabel,
   phoneHref,
   phoneKey,
+  shrinkPhoto,
   stageLabel,
   timeAgo,
   useToast,
@@ -125,6 +131,10 @@ export default function LeadDetailContent() {
 
   const [busy, setBusy] = useState<null | "stage" | "followup" | "note" | "client" | "delete">(null);
   const [noteText, setNoteText] = useState("");
+  // Photos picked for the next note: JPEG data URLs, already shrunk.
+  const [notePhotos, setNotePhotos] = useState<string[]>([]);
+  const [preparingPhotos, setPreparingPhotos] = useState(false);
+  const [previewPhoto, setPreviewPhoto] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { toast, show, dismiss } = useToast();
@@ -256,13 +266,32 @@ export default function LeadDetailContent() {
     }
   }
 
+  async function pickPhotos(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    const room = LEAD_NOTE_IMAGES_MAX - notePhotos.length;
+    const picked = Array.from(files).slice(0, Math.max(0, room));
+    if (files.length > room) show("error", `You can add up to ${LEAD_NOTE_IMAGES_MAX} photos to one note.`);
+    if (picked.length === 0) return;
+    setPreparingPhotos(true);
+    try {
+      const ready: string[] = [];
+      for (const file of picked) ready.push(await shrinkPhoto(file));
+      setNotePhotos((p) => [...p, ...ready].slice(0, LEAD_NOTE_IMAGES_MAX));
+    } catch (e) {
+      show("error", e instanceof Error ? e.message : "Could not add the photo.");
+    } finally {
+      setPreparingPhotos(false);
+    }
+  }
+
   async function saveNote() {
-    if (!lead || !noteText.trim()) return;
+    if (!lead || (!noteText.trim() && notePhotos.length === 0)) return;
     setBusy("note");
     try {
-      const saved = await addLeadNote(lead.id, noteText);
+      const saved = await addLeadNote(lead.id, noteText, notePhotos);
       setLead((l) => (l ? { ...l, notes: [...(l.notes ?? []), saved] } : l));
       setNoteText("");
+      setNotePhotos([]);
       setNow(Date.now());
       show("success", "Note added");
     } catch (e) {
@@ -458,13 +487,61 @@ export default function LeadDetailContent() {
                     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) saveNote();
                   }}
                 />
-                <div className="flex items-center justify-between mt-2">
-                  <span className="text-xs text-[var(--text-muted)]">
-                    {noteText.length.toLocaleString("en-CA")} / {LEAD_NOTE_MAX_LENGTH.toLocaleString("en-CA")}
-                  </span>
+                {notePhotos.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {notePhotos.map((src, i) => (
+                      <div key={i} className="relative w-20 h-20">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewPhoto(src)}
+                          aria-label={`View photo ${i + 1}`}
+                          className="w-full h-full rounded-md overflow-hidden border border-[var(--border-light)]"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element -- data URL, nothing to optimise */}
+                          <img src={src} alt={`Photo ${i + 1} for the new note`} className="w-full h-full object-cover" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setNotePhotos((p) => p.filter((_, j) => j !== i))}
+                          aria-label={`Remove photo ${i + 1}`}
+                          className="absolute -top-2 -right-2 p-1 rounded-full bg-white border border-[var(--border-light)] shadow text-[var(--text-muted)] hover:text-red-600"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-2 mt-2">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <label
+                      className={`inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-teal)] ${
+                        notePhotos.length >= LEAD_NOTE_IMAGES_MAX || preparingPhotos || busy === "note"
+                          ? "opacity-50 pointer-events-none"
+                          : "cursor-pointer hover:underline"
+                      }`}
+                    >
+                      {preparingPhotos ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}
+                      {preparingPhotos ? "Preparing..." : "Add photos"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        className="sr-only"
+                        disabled={notePhotos.length >= LEAD_NOTE_IMAGES_MAX || preparingPhotos || busy === "note"}
+                        onChange={(e) => {
+                          pickPhotos(e.target.files);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                    <span className="text-xs text-[var(--text-muted)]">
+                      {noteText.length.toLocaleString("en-CA")} / {LEAD_NOTE_MAX_LENGTH.toLocaleString("en-CA")}
+                    </span>
+                  </div>
                   <button
                     onClick={saveNote}
-                    disabled={busy === "note" || !noteText.trim()}
+                    disabled={busy === "note" || preparingPhotos || (!noteText.trim() && notePhotos.length === 0)}
                     className="btn btn-primary btn-sm"
                   >
                     {busy === "note" ? "Saving..." : "Add note"}
@@ -484,11 +561,13 @@ export default function LeadDetailContent() {
                     <p className="text-xs text-[var(--text-muted)]" title={formatDateTime(n.at)}>
                       {formatDateTime(n.at)}
                     </p>
-                    <p className="text-sm text-[var(--text-primary)] whitespace-pre-wrap break-words">{n.text}</p>
+                    {n.text && <p className="text-sm text-[var(--text-primary)] whitespace-pre-wrap break-words">{n.text}</p>}
+                    {Array.isArray(n.images) && n.images.length > 0 && <NotePhotos ids={n.images} />}
                   </li>
                 ))}
               </ol>
             )}
+            {previewPhoto && <PhotoViewer src={previewPhoto} onClose={() => setPreviewPhoto(null)} />}
           </Section>
         </div>
 
@@ -609,7 +688,7 @@ export default function LeadDetailContent() {
           title="Delete this lead?"
           message={
             <>
-              <strong>{lead.name}</strong> and all its notes will be removed. This cannot be undone.
+              <strong>{lead.name}</strong> and all its notes and photos will be removed. This cannot be undone.
               {!isManual && " To keep a record of a real customer instead, set the stage to Lost."}
             </>
           }

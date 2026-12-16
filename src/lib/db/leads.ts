@@ -18,7 +18,6 @@ import {
   Timestamp,
   arrayUnion,
   collection,
-  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -28,11 +27,12 @@ import {
   setDoc,
   updateDoc,
   where,
+  writeBatch,
 } from "firebase/firestore";
 import { getFirebaseAuth } from "@/lib/firebase/client";
 import { INQUIRY_SERVICES, type InquiryService } from "@/lib/inquiries/schema";
 import { COLLECTIONS, clean, db, getAll, newId, nowIso } from "./core";
-import type { Lead, LeadFoundVia, LeadNote, LeadSource, LeadStage } from "./types";
+import type { Lead, LeadFoundVia, LeadImage, LeadNote, LeadSource, LeadStage } from "./types";
 
 export const LEAD_STAGES: { value: LeadStage; label: string }[] = [
   { value: "new", label: "New" },
@@ -68,6 +68,10 @@ export const LEAD_FOUND_VIA: { value: LeadFoundVia; label: string }[] = [
 
 export const LEAD_NOTE_MAX_LENGTH = 1000;
 export const LEAD_NOTES_MAX = 50;
+/** Photos per note (owner request 2026-12-15). Each one is its own `leadImages` doc. */
+export const LEAD_NOTE_IMAGES_MAX = 4;
+/** Longest accepted image data URL. A Firestore doc is 1 MiB max; the screen shrinks photos well below this. */
+export const LEAD_IMAGE_MAX_CHARS = 900_000;
 export const LEAD_ADDRESS_MAX_LENGTH = 200;
 /** Shown (and stored) when a lead has no phone number; the rules require a value. */
 export const NO_PHONE = "Not provided";
@@ -310,22 +314,51 @@ export async function updateLead(id: string, patch: LeadPatch): Promise<void> {
 }
 
 /**
- * Append a note. One atomic write (`arrayUnion`), so a note saved while another
- * field of the same lead is being changed can never be lost. The 50-note cap is
- * enforced by the screen (it hides the box) and by firestore.rules.
+ * Append a note, optionally with photos (JPEG data URLs, already shrunk by the screen).
+ * One atomic batch: each photo goes to its own `leadImages/{id}` doc (the lead doc stays
+ * small) and the note, holding the photo ids, is appended with `arrayUnion`, so a note
+ * saved while another field of the same lead is being changed can never be lost. The
+ * 50-note cap is enforced by the screen (it hides the box) and by firestore.rules.
  */
-export async function addLeadNote(id: string, text: string): Promise<LeadNote> {
+export async function addLeadNote(id: string, text: string, images: string[] = []): Promise<LeadNote> {
   const trimmed = text.trim();
-  if (!trimmed) throw new Error("Write a note first.");
+  if (!trimmed && images.length === 0) throw new Error("Write a note or add a photo first.");
   if (trimmed.length > LEAD_NOTE_MAX_LENGTH) {
     throw new Error(`Keep notes under ${LEAD_NOTE_MAX_LENGTH.toLocaleString("en-CA")} characters.`);
   }
-  const note: LeadNote = { at: nowIso(), text: trimmed };
-  await updateDoc(doc(db(), COLLECTIONS.inquiries, id), { notes: arrayUnion(note), updatedAt: note.at });
+  if (images.length > LEAD_NOTE_IMAGES_MAX) throw new Error(`Add at most ${LEAD_NOTE_IMAGES_MAX} photos to one note.`);
+  if (images.some((d) => !d.startsWith("data:image/") || d.length > LEAD_IMAGE_MAX_CHARS)) {
+    throw new Error("One of the photos is too large. Try a smaller photo.");
+  }
+  const at = nowIso();
+  const batch = writeBatch(db());
+  const imageIds = images.map((data) => {
+    const imageId = newId();
+    const record: Omit<LeadImage, "id"> = { leadId: id, data, createdAt: at };
+    batch.set(doc(db(), COLLECTIONS.leadImages, imageId), record);
+    return imageId;
+  });
+  const note: LeadNote = imageIds.length ? { at, text: trimmed, images: imageIds } : { at, text: trimmed };
+  batch.update(doc(db(), COLLECTIONS.inquiries, id), { notes: arrayUnion(note), updatedAt: at });
+  await batch.commit();
   return note;
 }
 
-/** Delete a lead (website or added by hand). This cannot be undone. */
+/** The data URL of one note photo, or null if it was removed. */
+export async function getLeadImage(imageId: string): Promise<string | null> {
+  const snap = await getDoc(doc(db(), COLLECTIONS.leadImages, imageId));
+  const data = snap.exists() ? snap.data().data : null;
+  return typeof data === "string" ? data : null;
+}
+
+/** Delete a lead (website or added by hand) and its note photos. This cannot be undone. */
 export async function deleteLead(id: string): Promise<void> {
-  await deleteDoc(doc(db(), COLLECTIONS.inquiries, id));
+  const ref = doc(db(), COLLECTIONS.inquiries, id);
+  const snap = await getDoc(ref);
+  const notes = Array.isArray(snap.data()?.notes) ? (snap.data()?.notes as LeadNote[]) : [];
+  const imageIds = notes.flatMap((n) => (Array.isArray(n.images) ? n.images : []));
+  const batch = writeBatch(db());
+  for (const imageId of imageIds) batch.delete(doc(db(), COLLECTIONS.leadImages, imageId));
+  batch.delete(ref);
+  await batch.commit();
 }

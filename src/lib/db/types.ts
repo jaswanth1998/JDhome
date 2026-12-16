@@ -183,7 +183,11 @@ export type LeadFoundVia =
   | "facebook-marketplace"
   | "returning-customer";
 
-export type LeadNote = { at: string; text: string };
+/** A lead note. `images` holds ids of `leadImages/{id}` docs (photos added with the note). */
+export type LeadNote = { at: string; text: string; images?: string[] };
+
+/** One photo attached to a lead note: a JPEG data URL, shrunk in the browser (no Cloud Storage on Spark). */
+export type LeadImage = { id: string; leadId: string; data: string; createdAt: string };
 
 export type LeadAttribution = {
   gclid?: string;
